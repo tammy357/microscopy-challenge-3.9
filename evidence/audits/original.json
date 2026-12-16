@@ -12,7 +12,7 @@
   "thon_rings": "holds",
   "lattice_spacing": "holds",
   "haadf_thickness": "BROKEN",
-  "z_contrast": "undecided",
+  "z_contrast": "holds",
   "composition_zoom": "BROKEN",
   "eels_thickness": "holds"
  },
@@ -25,5 +25,5 @@
   "haadf_thickness",
   "composition_zoom"
  ],
- "seconds": 45
+ "seconds": 67
 }
