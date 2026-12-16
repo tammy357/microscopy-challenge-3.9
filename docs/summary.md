@@ -6,9 +6,9 @@
 
 ### Why
 
-Agents that will one day run microscopes are being trained and tested on digital twins. A twin that gets the physics wrong teaches the
-agent to be wrong, and nobody finds out until the agent reaches a real instrument. Somebody has to check the twin, and the check has to
-be something other than the judgement of a language model, which will agree with whatever it is shown.
+Agents that will run microscopes are trained and tested on digital twins. A twin with the wrong physics teaches the agent the wrong
+physics, and nobody finds out until it reaches a real instrument. The check should not be a language model's judgement, which tends to agree
+with what it is shown.
 
 ### What we built
 
@@ -16,10 +16,9 @@ Fourteen laws of electron microscopy, each with the range it is allowed to fall 
 published measurements. An agent reads a law, proposes an experiment with a reason, runs it on the twin through MCP, and files one
 report. Plain code does everything that decides anything: it measures the quantity, compares it with the limits, and returns the verdict.
 
-Four rules keep the agent honest. It cannot test a law where the law does not apply, and the referee refuses the experiment if it tries.
-It cannot accuse a law until two different experiments have broken it. Every proposal is logged before it is measured, each log line
-carrying a fingerprint of the line before it, so a changed or missing line shows. The final report is checked against that log, and
-rejected if the log does not support it.
+Four rules keep the agent honest. It cannot test a law where the law does not apply. It cannot accuse a law until two different
+experiments have broken it. Every proposal is logged before it is measured, in a hash-chained log where a changed or missing line shows.
+Its final report is rejected if the log does not support it.
 
 ### What we found
 
@@ -36,12 +35,12 @@ repeat audits, six of the seven break every time and damage-versus-voltage in 12
 | 5. Thickness vanishes | 5 nm and 80 nm of crystal give the same dark-field signal | 80 nm should be about 11 times brighter |
 | 6. Damage rises too fast | 2.5 times faster at 300 kV than at 200 kV | 1.13 times, from the knock-on cross-sections |
 
-Finding 1 also puts X-ray composition out by 30 to 40 % at high zoom, which is how the referee caught it twice. Two of the six are partly
-documented, and the findings say so: energy spread is listed as a TEM-only setting, and damage is described as happening "in TEM/STEM".
+Finding 1 also puts X-ray composition out by 30 to 40 % at high zoom. Findings 1 and 2 contradict TEM-view's own README; findings 3 and 4
+are partly documented (energy spread appears only under TEM and in-line holography in its calibration table, and the README says the beam knocks
+carbon out of graphene in TEM/STEM), and the findings say so.
 
-The other seven laws hold, several of them well: focus rings within 2 %, the effect of energy spread on TEM images within 2 %, lattice
-spacings within 0.1 %, thickness from energy loss within 4 %, and the 80 kV safe limit for graphene, the voltage dependence of radiolysis
-and the contrast between elements all as they should be.
+The other seven laws hold, several well: focus rings and the TEM information limit within 2 %, lattice spacings within 0.1 %, thickness
+from energy loss within 4 %.
 
 ### What it costs
 
@@ -52,10 +51,9 @@ and challenge 2 of this hackathon is scored in that noiseless microscope.
 
 ### How good is the referee?
 
-We planted 25 deliberate mistakes, one at a time, in the repaired twin, from a list written before any of them was run. The referee named
-the right law in 18, confirmed by two independent experiments. In 3 it reported "broken once" and accused nothing, which is the rule
-working as intended. It missed 4, exactly the 4 the list had marked as too small to see or outside what any of the laws look at. It never
-accused a law wrongly.
+We planted 25 deliberate mistakes, one at a time, in the repaired twin, from a list written before any was run. The referee named the
+right law in 18; in 3 it reported "broken once" and accused nothing; it missed the 4 the list had marked as too small or outside every law.
+It never accused a law wrongly.
 
 Then the computer sabotaged the microscope in secret: eight sealed rounds, each with a random fault or none, each answer recorded as a
 fingerprint before the first round, and a budget of 16 experiments instead of the 37 of a full audit. The agent found all five faults a
@@ -66,11 +64,10 @@ cost and explanation (88 experiments against 296, and a named cause), not detect
 
 ### What we got wrong
 
-Our first heating law was too broad: a full multislice calculation showed that spots can brighten on heating in thick crystals, so the law
-is now limited to 3 nm and the referee refuses thicker samples. The referee accused the focus rings before we noticed that the twin quietly
-limits the defocus knob. Two composition runs disagreed because one X-ray spectrum was too noisy. Three measurements were rebuilt for bias
-or noise. No allowed range has moved since the laws were written, but after the first audit we raised the doses of the damage experiments, which is
-what confirmed the damage-versus-voltage break; `scripts/check_limits.py` lists every such change from the git history.
+Our first heating law was too broad: multislice showed spots can brighten on heating in thick crystals, so it now stops at 3 nm. The
+referee accused the focus rings because our code ignored the twin's reply that it had limited the defocus knob. Three measurements were
+rebuilt for bias or noise. No allowed range has moved, but after the first audit we raised the doses of the damage experiments, which is what
+confirmed the damage-versus-voltage break; `scripts/check_limits.py` lists every such change from the git history.
 
 ### Limits
 
@@ -80,10 +77,9 @@ Similar auditors exist for other kinds of simulator; our searches found none for
 
 ### Reproduce
 
-`sh scripts/get_twin.sh && python -m twin_referee audit --twin original` runs the whole audit in under two minutes, and each finding also
-comes as a few lines that use only the organisers' own `temview_kit`. There is a Colab notebook that runs it from nothing. Claude (Opus
-5.5) wrote the code, ran the experiments and was the agent; the verdicts come from code, not from Claude. Valency MCP found the paper
-behind every law, and the query that found it is stored next to the law. The first six checks were repeated independently in Colab by a
-team member.
+`sh scripts/get_twin.sh && python -m twin_referee audit --twin original` runs the audit in about a minute; each finding also comes as a few
+lines of the organisers' own `temview_kit`, and a Colab notebook runs everything. Claude (Opus 5.5) wrote the code, ran the experiments and
+was the agent; code, not Claude, gives the verdicts. Valency MCP found the paper behind every law, and each query is stored beside its law.
+A team member repeated the first six checks independently in Colab.
 
 **Code, logs and findings: REPO_URL**

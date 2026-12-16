@@ -134,7 +134,8 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
   crystals. The law is now limited to 3 nm.
 - Two runs of the first composition check disagreed (x1.18 and x1.25, with the limit at x1.20), because one X-ray spectrum was too noisy. We
   repeated it with 50 times more counts.
-- The referee accused the focus rings. It had compared them with the defocus we asked for, while the twin had quietly limited the knob.
+- The referee accused the focus rings. It had compared them with the defocus we asked for, but with the corrector off the twin limits the
+  knob to 150 nm and says so in its reply to `set()`, which our code ignored. It now reads the knob back.
 - Three measurements were too coarse or biased and were rebuilt. No allowed range has moved since the laws were first written, but the
   standard experiments did change once, after the first audit: the four damage laws got higher doses, radiolysis lower ones, and Z-contrast
   a fixed convergence angle. The higher dose is what turned damage-versus-voltage from "broken once" into a confirmed break, so it is the
