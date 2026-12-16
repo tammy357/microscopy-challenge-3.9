@@ -82,4 +82,4 @@ lines of the organisers' own `temview_kit`, and a Colab notebook runs everything
 was the agent; code, not Claude, gives the verdicts. Valency MCP found the paper behind every law, and each query is stored beside its law.
 A team member repeated the first six checks independently in Colab.
 
-**Code, logs and findings: REPO_URL**
+**Code, logs and findings: <https://github.com/tammy357/microscopy-challenge-3.9>**

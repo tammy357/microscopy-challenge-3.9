@@ -8,7 +8,7 @@ AI that drives microscopes is now trained and tested on digital twins. If the tw
 nobody finds out until it reaches a real microscope. Twin Referee checks a twin against 14 laws of physics, with the limits fixed in
 advance. We ran it on TEM-view, the twin used in this hackathon.
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OWNER/REPO/blob/main/notebooks/twin_referee.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tammy357/microscopy-challenge-3.9/blob/main/notebooks/twin_referee.ipynb)
 
 ## What we found
 

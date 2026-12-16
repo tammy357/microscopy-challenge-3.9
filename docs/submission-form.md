@@ -24,7 +24,7 @@ integrity
 1
 
 **Public code link**
-the GitHub repository (public, no login)
+https://github.com/tammy357/microscopy-challenge-3.9 (make it public before you submit)
 
 **Video**
 YouTube, unlisted is fine
