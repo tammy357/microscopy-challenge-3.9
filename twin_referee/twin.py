@@ -69,6 +69,7 @@ def connect_folder(folder):
     _, kit = _paths()
     sys.path.insert(0, str(kit / "kit"))
     import temview_kit as tk
+    tk.PATCHES = []          # build() has already applied the organisers' patch; a planted fault beside it would confuse the kit
     before = os.environ.get("TEMVIEW_ROOT")
     os.environ["TEMVIEW_ROOT"] = str(folder)
     try:
