@@ -95,8 +95,9 @@ The referee is deliberately slow to accuse, and the middle row is that choice sh
 with one or two extra experiments of its own choosing, and named the cause. The agent was told what kinds of fault exist, so those three
 are a demonstration and not a blind test.
 
-**Sealed rounds.** The computer sabotaged the microscope in secret, at random, and published a fingerprint of each answer. The agent then had at
-most 16 experiments per round, instead of the 37 of a full audit, to say what was wrong, or that nothing was.
+**Sealed rounds.** The computer sabotaged the microscope in secret, at random, and wrote a fingerprint of each answer to
+`evidence/sealed/fingerprints.json` before the first round was played. The agent then had at most 16 experiments per round, instead of the 37
+of a full audit, to say what was wrong, or that nothing was.
 
 | Round | What was planted | What the agent said |
 | --- | --- | --- |
@@ -112,8 +113,12 @@ most 16 experiments per round, instead of the 37 of a full audit, to say what wa
 Five of the five faults that a law can see were found with the right cause, two clean twins were correctly cleared, and the one fault
 outside the laws was missed. It took 88 experiments in all, against 296 for the eight full audits.
 
-This is a small demonstration and not a benchmark. The agent had written the list of possible faults, so it knew the kinds of fault that
-exist, though not which one it was facing.
+This is a small demonstration and not a blind test. The agent was Claude, in the same chat that wrote this code. During the rounds it used
+only the referee's MCP tools, but the answers sat in a file on the same machine, so that it did not look is something you have to take on
+trust. It had also written the list of possible faults, so it knew the kinds of fault that exist, though not which one it was facing.
+
+The fixed 37-experiment audit reaches the same verdict as the agent on all eight twins (`evidence/faults/`, `evidence/audits/repaired.json`).
+The agent does not find more. What it adds is reaching the verdict in 88 experiments instead of 296, and saying what the cause is.
 
 ## What went wrong on the way
 

@@ -3,8 +3,9 @@
     python -m twin_referee.sealed new --rounds 8        picks the faults at random and prints only a fingerprint of each answer
     python -m twin_referee.sealed open                  compares the agent's reports with the answers
 
-About one round in four has no fault at all. The fingerprint (SHA-256 of the answer with a random salt) is published before
-the round is played, so the answer cannot be changed afterwards.
+About one round in four has no fault at all. The fingerprint (SHA-256 of the answer with a random salt) is written to
+evidence/sealed/fingerprints.json before the round is played, so the answer cannot be changed afterwards without it showing. It is not
+published anywhere outside this repository, and the answers stay in a file on the same machine.
 """
 import argparse
 import hashlib

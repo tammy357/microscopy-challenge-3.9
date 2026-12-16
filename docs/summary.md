@@ -56,11 +56,12 @@ the right law in 18, confirmed by two independent experiments. In 3 it reported 
 working as intended. It missed 4, exactly the 4 the list had marked as too small to see or outside what any of the laws look at. It never
 accused a law wrongly.
 
-Then the computer sabotaged the microscope in secret: eight sealed rounds, each with a random fault or none, each answer published as a
-fingerprint before the agent started, and a budget of 16 experiments instead of the 37 of a full audit. The agent found all five faults a
+Then the computer sabotaged the microscope in secret: eight sealed rounds, each with a random fault or none, each answer recorded as a
+fingerprint before the first round, and a budget of 16 experiments instead of the 37 of a full audit. The agent found all five faults a
 law can see, with the right cause, cleared both clean twins, and missed the one fault outside the laws, in 88 experiments against 296.
-This is a demonstration, not a benchmark: the agent had written the fault list, so it knew what kinds of fault exist, though not which one
-it faced.
+This is a demonstration, not a blind test: the agent was Claude in the same chat that wrote the code, the answers sat on the same machine,
+and it had written the fault list. The fixed 37-experiment audit reaches the same verdicts on the same eight twins, so the agent's gain is
+cost and explanation (88 experiments against 296, and a named cause), not detection.
 
 ### What we got wrong
 

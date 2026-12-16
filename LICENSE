@@ -19,6 +19,10 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 The MIT licence above covers this repository's own code and text.
 
 It does not cover TEM-view, by Roberto dos Reis (https://github.com/Advanced-EM/TEM-view), which is not included here and which
-scripts/get_twin.sh fetches at the commit pinned by the hackathon. TEM-view is used under its hackathon license. The patches in fixes/
-and the fault list in twin_referee/faults.py quote short pieces of TEM-view's source, only as far as is needed to reproduce the results
-reported here, and those pieces remain under that license and the copyright of its author.
+scripts/get_twin.sh fetches at the commit pinned by the hackathon (54f8bba). TEM-view's software is licensed under the PolyForm
+Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0), and the hackathon license (section 1) lets
+participants publish their results "including excerpts of TEM-view needed to reproduce those results, with attribution". The patches in
+fixes/ and the fault list in twin_referee/faults.py contain such excerpts. Those pieces remain under those terms and the copyright of their
+author, are shared here for noncommercial research only, and carry TEM-view's notice:
+
+Required Notice: Copyright © 2026 Roberto dos Reis (https://github.com/Advanced-EM/TEM-view)
