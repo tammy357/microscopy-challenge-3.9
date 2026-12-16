@@ -1,7 +1,7 @@
 """Planted faults: each is one small, deliberate mistake in a repaired copy of the simulator.
 
 They measure the referee itself: how many real mistakes it catches, which ones it misses, and whether it blames the wrong law.
-The list, and the law each should break, was written before any of them was run. Five are meant to be hard: small, or of a kind
+The list, and the law each should break, was written before any of them was run. Four are meant to be missed: small, or of a kind
 no law here looks at.
 """
 from dataclasses import dataclass

@@ -41,8 +41,8 @@ def build(name, fixes=True, edits=()):
     if "damage_follows_simulated_time" not in (out / "tools" / "temview-py" / "tests" / "test_headless.py").read_text():
         for p in sorted((kit / "kit" / "temview_kit" / "patches").glob("*.patch")):   # the organisers' own patch
             _git_apply(out, p)
-    if fixes:
-        for p in sorted((HERE / "fixes").glob("*.patch")):
+    for p in sorted((HERE / "fixes").glob("*.patch")):
+        if fixes is True or (fixes and p.name[:2] in fixes):       # True: all; a list such as ["02"]: only those
             _git_apply(out, p)
     for f, old, new in edits:
         s = (out / f).read_text()

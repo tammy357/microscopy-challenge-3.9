@@ -85,28 +85,29 @@ def run_noise(tem, mode, specimen, dose):
 
 
 # ---------------------------------------------------------------------------------------------------- beam damage
-def _graphene_loss(tem, mode, kV, dose, seconds, repeats=1, fov=6):
+def _graphene_loss(tem, mode, kV, dose, exposure, repeats=1, fov=6):
+    """Atoms in view and atoms lost. exposure = dose setting x seconds, so a higher dose setting only makes the run shorter."""
     n0 = n1 = 0
     for _ in range(repeats):
         start(tem, mode="tem", specimen="gr", kV=kV, fov_nm=fov, dose=dose)
         tem.fresh_specimen()
         tem.set(mode=mode)
         a = tem.structure()["atoms_in_view"]
-        tem.step(int(round(seconds * 20)))
+        tem.step(max(1, int(round(exposure / dose * 20))))
         n0 += a
         n1 += tem.structure()["atoms_in_view"]
     return n0, n0 - n1
 
 
 def run_damage_mode(tem, mode, kV, dose):
-    (a, x), (b, y) = _graphene_loss(tem, "tem", kV, dose, 10), _graphene_loss(tem, mode, kV, dose, 10)
+    (a, x), (b, y) = _graphene_loss(tem, "tem", kV, dose, 40000), _graphene_loss(tem, mode, kV, dose, 40000)
     r = (y / b) / (x / a)
     return dict(value=r, err=max(2 * r * np.sqrt(1 / max(x, 1) + 1 / max(y, 1)), 3 / max(x, 1)),
-                measured=f"{mode}: {100 * y / b:.1f} % of graphene atoms lost in 10 s", expected=f"{100 * x / a:.1f} %, as in TEM mode with the same beam")
+                measured=f"{mode}: {100 * y / b:.1f} % of graphene atoms lost", expected=f"{100 * x / a:.1f} %, as in TEM mode with the same beam")
 
 
 def run_damage_low(tem, mode, dose):
-    (a, x), (b, y) = _graphene_loss(tem, mode, 200, dose, 10), _graphene_loss(tem, mode, 80, dose, 10)
+    (a, x), (b, y) = _graphene_loss(tem, mode, 200, dose, 40000), _graphene_loss(tem, mode, 80, dose, 40000)
     r = (y / b) / (x / a)
     return dict(value=r, err=3 / max(x, 1) if y == 0 else 2 * r * np.sqrt(1 / x + 1 / y), measured=f"80 kV: {y} atoms lost; 200 kV: {x} atoms lost",
                 expected="none at 80 kV: below the knock-on threshold")
@@ -115,7 +116,7 @@ def run_damage_low(tem, mode, dose):
 def run_damage_kV(tem, mode, dose):
     r, n = {}, {}
     for kV in (200, 300):
-        a, x = _graphene_loss(tem, mode, kV, dose, 2, repeats=6, fov=8)
+        a, x = _graphene_loss(tem, mode, kV, dose, 4000, repeats=24, fov=8)
         r[kV], n[kV] = -np.log(1 - x / a), x
     q, e = r[300] / r[200], P.knock_on_barn(300) / P.knock_on_barn(200)
     return dict(value=q / e, err=2 * q / e * np.sqrt(1 / n[200] + 1 / n[300]), measured=f"damage rate at 300 kV = {q:.2f} x the rate at 200 kV ({n[300]} and {n[200]} atoms)",
@@ -123,7 +124,7 @@ def run_damage_kV(tem, mode, dose):
 
 
 def run_radiolysis(tem, dose):
-    half = {}
+    half, q = {}, max(1, int(round(2 / dose)))          # one sample every 0.1 e/A2
     for kV in (300, 80):
         start(tem, mode="diff", specimen="mof", kV=kV, camera_length_mm=4000 if kV == 300 else 1890, dose=dose)
         tem.fresh_specimen()
@@ -133,11 +134,11 @@ def run_radiolysis(tem, dose):
         I = lambda p: sum(M.spot_sum(p, i, j, 4) for i, j, _ in s)
         t, y, I0 = [0.0], [1.0], I(first)
         while y[-1] > 0.35 and len(t) < 200:
-            y.append(I(tem.acquire(steps=4)["pattern"]) / I0)
-            t.append(t[-1] + 4)
+            y.append(I(tem.acquire(steps=q)["pattern"]) / I0)
+            t.append(t[-1] + q)
         half[kV] = float(np.interp(0.5, y[::-1], t[::-1])) if y[-1] < 0.5 else np.nan
-    q, e = half[80] / half[300], P.beta2(80) / P.beta2(300)
-    return dict(value=q / e, err=4 / half[80] * q / e, measured=f"spots fade to half after {q:.2f} x the 300 kV dose", expected=f"{e:.2f} x (stopping power, about 1 / v2)")
+    r, e = half[80] / half[300], P.beta2(80) / P.beta2(300)
+    return dict(value=r / e, err=q / half[80] * r / e, measured=f"spots fade to half after {r:.2f} x the 300 kV dose", expected=f"{e:.2f} x (stopping power, about 1 / v2)")
 
 
 # ---------------------------------------------------------------------------------------------------- optics
@@ -178,9 +179,10 @@ def run_info(tem, kV, dE_eV):
 def run_thon(tem, kV, defocus_nm, corrector):
     start(tem, mode="tem", specimen="au", kV=kV, corrector=corrector, fov_nm=20, defocus_nm=defocus_nm)
     a = tem.acquire()
-    Cs = tem.state()["Cs_um"] * 1e4
+    st = tem.state()
+    Cs, knob = st["Cs_um"] * 1e4, st["defocus_nm"]     # the twin limits the range with the corrector off, so read the knob
     z, c = M.fit_defocus(a["image"], a.calibration["pixel_A"], P.wavelength(kV), Cs)
-    return dict(value=z / (-10 * defocus_nm), err=10 / (-10 * defocus_nm), measured=f"rings fit {-z / 10:.1f} nm (match {c:.2f})", expected=f"{defocus_nm:g} nm, as set")
+    return dict(value=z / (-10 * knob), err=10 / (-10 * knob), measured=f"rings fit {-z / 10:.1f} nm (match {c:.2f})", expected=f"{knob:g} nm, the knob's reading")
 
 
 # ---------------------------------------------------------------------------------------------------- signals
@@ -194,23 +196,24 @@ def run_haadf(tem, t1_nm, t2_nm):
 
 
 def run_zcontrast(tem, kV):
+    """Four groups of 16 well-separated atoms on a thin carbon support; a group's total is 16 times one atom's signal."""
     Z = {"Si": 14, "Ge": 32, "Ag": 47, "Au": 79}
-    pos = [(s, 12 * i - 18, 12 * j - 18) for j in range(4) for i, s in enumerate(Z)]
+    at = dict(zip(Z, ((-18, -18), (18, -18), (-18, 18), (18, 18))))
+    atoms = [(s, X + 2.5 * i - 3.75, Y + 2.5 * j - 3.75) for s, (X, Y) in at.items() for i in range(4) for j in range(4)]
     tem.set_profile(tem._start_profile)
-    tem.load_xyz(f"{len(pos)}\nsingle atoms\n" + "\n".join(f"{s} {x} {y} 0" for s, x, y in pos))
-    tem.set(mode="stem", kV=kV, corrector=True, realistic=False, detector="haadf", fov_nm=6, thickness_nm=1, defocus_nm=0, convergence_mrad=30)
+    tem.load_xyz(f"{len(atoms)}\nsingle atoms\n" + "\n".join(f"{s} {x} {y} 0" for s, x, y in atoms))
+    tem.set(mode="stem", kV=kV, corrector=True, realistic=False, detector="haadf", fov_nm=8, thickness_nm=1, defocus_nm=0, convergence_mrad=30)
     a = tem.acquire()
     im, px = np.array(a["image"], float), a.calibration["pixel_A"]
     n = im.shape[0]
     yy, xx = (np.mgrid[:n, :n] - (n - 1) / 2) * px
-    I = {s: [] for s in Z}
-    for s, x, y in pos:
-        r = np.hypot(yy - y, xx - x)
-        I[s].append((im[r < 2.5] - np.median(im[(r > 4) & (r < 5.5)])).sum())
-    z = np.log([Z[s] for s in Z for _ in range(4)])
-    v = np.log(np.clip(np.concatenate([I[s] for s in Z]), 1e-9, None))
-    (m, b), cov = np.polyfit(z, v, 1, cov=True)
-    return dict(value=m, err=2 * np.sqrt(cov[0, 0]), measured=f"single atoms: brightness ~ Z^{m:.2f}", expected="Z^1.6 to Z^2")
+    far = np.min([np.maximum(abs(xx - X), abs(yy - Y)) for X, Y in at.values()], axis=0) > 9
+    area = {s: np.maximum(abs(xx - X), abs(yy - Y)) < 7 for s, (X, Y) in at.items()}
+    v = np.array([(im[area[s]] - im[far].mean()).sum() for s in Z])
+    noise = im[far].std() * np.sqrt(area["Si"].sum()) * 3 / px ** 0.5      # support texture, correlated over about 3 A
+    z, w = np.log(list(Z.values())), np.clip(v, 1e-9, None) / noise
+    (m, _), cov = np.polyfit(z, np.log(np.clip(v, 1e-9, None)), 1, w=w, cov="unscaled")
+    return dict(value=m, err=2 * np.sqrt(cov[0, 0]), measured=f"atoms of Si, Ge, Ag, Au: brightness ~ Z^{m:.2f}", expected="Z^1.6 to Z^2")
 
 
 def si_fraction(fov_nm, n=1200):
@@ -266,19 +269,19 @@ LAWS = {l.id: l for l in (
         (dict(mode="tem", specimen="au", dose=20), dict(mode="tem", specimen="sto", dose=400), dict(mode="stem", specimen="sto", dose=100)), run_noise),
     Law("damage_any_mode", "The beam does the same damage whichever detector is in use", "loss / loss in TEM mode", (0.5, 2.0),
         "Same beam, same dose: equal within counting error. A factor of two is generous.", (MEYER,),
-        dict(mode=["stem", "diff", "eds", "eels", "cbed", "oah"], kV=[200, 300], dose=(1000, 8000)),
-        (dict(mode="stem", kV=200, dose=4000), dict(mode="diff", kV=200, dose=4000), dict(mode="eels", kV=300, dose=2000)), run_damage_mode),
+        dict(mode=["stem", "diff", "eds", "eels", "cbed", "oah"], kV=[200, 300], dose=(1000, 20000)),
+        (dict(mode="stem", kV=200, dose=10000), dict(mode="diff", kV=200, dose=10000), dict(mode="eels", kV=300, dose=20000)), run_damage_mode),
     Law("damage_threshold", "An 80 kV beam cannot knock atoms out of perfect graphene", "loss at 80 kV / loss at 200 kV", (0.0, 0.05),
         "McKinley-Feshbach with the 21.14 eV threshold of Susi et al. gives zero at 80 kV; 5 % leaves room for thermal motion.", (MEYER, SUSI),
-        dict(mode=["tem", "stem"], dose=(1000, 8000)), (dict(mode="tem", dose=4000), dict(mode="stem", dose=4000)), run_damage_low),
+        dict(mode=["tem", "stem"], dose=(1000, 20000)), (dict(mode="tem", dose=10000), dict(mode="stem", dose=10000)), run_damage_low),
     Law("damage_voltage", "Knock-on damage grows only slowly from 200 to 300 kV", "increase / increase expected", (0.5, 2.0),
         "McKinley-Feshbach cross-sections with the 21.14 eV threshold of Susi et al.; a factor of two is generous.", (MEYER, SUSI),
-        dict(mode=["tem", "stem"], dose=(500, 4000)), (dict(mode="tem", dose=2000), dict(mode="stem", dose=2000)), run_damage_kV),
+        dict(mode=["tem", "stem"], dose=(2000, 20000)), (dict(mode="tem", dose=20000), dict(mode="stem", dose=20000)), run_damage_kV),
     Law("radiolysis_voltage", "A slower beam destroys a beam-sensitive crystal at a lower dose", "dose ratio / ratio expected", (0.75, 1.33),
         "Radiolysis follows the energy deposited, about 1 / v2 between 80 and 300 kV.",
         (c("Egerton, Microsc. Res. Tech. 75, 1550 (2012)", "https://pubmed.ncbi.nlm.nih.gov/22807142/", "radiolysis damage dose scales with incident electron velocity squared, accelerating voltage 10 to 300 kV beam-sensitive specimens"),
          c("Yoshida et al., Microscopy (2023), doi:10.1093/jmicro/dfac068", "https://pubmed.ncbi.nlm.nih.gov/36495192/", "electron dose for radiolysis damage depends on beam energy as velocity squared, inverse inelastic cross section, 80 kV versus 300 kV critical dose ratio")),
-        dict(dose=(1, 8)), (dict(dose=2), dict(dose=4)), run_radiolysis),
+        dict(dose=(0.5, 2)), (dict(dose=1), dict(dose=0.5)), run_radiolysis),
     Law("probe_blur", "A lens and gun with a wide energy spread blur the scanning probe", "contrast lost / loss expected", (0.6, 1.4),
         "Wave optics averaged over the focal spread; 40 % slack for specimen effects.",
         (c("Kuramochi et al., Ultramicroscopy 110, 36 (2009)", "https://pubmed.ncbi.nlm.nih.gov/19818560/", "chromatic aberration broadens the probe in aberration-corrected STEM at low accelerating voltage, effect of energy spread on ADF image contrast"),),
