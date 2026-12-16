@@ -13,7 +13,8 @@ def verdict(value, err, band):
         return "could not measure"
     if value + err < lo or value - err > hi:
         return "BROKEN"
-    return "holds" if value - err >= lo and value + err <= hi or (lo == 0 and value + err <= hi) else "undecided"
+    inside = (value - err >= lo or lo == 0) and value + err <= hi      # a band that starts at 0 has no lower limit
+    return "holds" if inside else "undecided"
 
 
 def out_of_scope(law, settings):

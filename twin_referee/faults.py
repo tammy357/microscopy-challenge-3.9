@@ -26,7 +26,7 @@ FAULTS = {f.id: f for f in (
     Fault("camera-half-percent", "the diffraction scale is wrong by 0.5 %", (), ((SIM, "this.diffDisp = { arr: out, W, kPerPx };", "this.diffDisp = { arr: out, W, kPerPx: kPerPx * 1.005 };"),)),
     Fault("no-relativity", "the electron wavelength ignores relativity", ("thon_rings",), ((PHY, "return 12.2643 / Math.sqrt(V * (1 + 0.978476e-6 * V));", "return 12.2643 / Math.sqrt(V);"),)),
     Fault("defocus-scale", "the lens defocuses 15 % more than the knob says", ("thon_rings",), ((SIM, "(this.S.mis?.df ?? 0)) * 10; }", "(this.S.mis?.df ?? 0)) * 11.5; }"),)),
-    Fault("cs-doubled", "spherical aberration counts twice", ("thon_rings",), ((PHY, "+ 0.25 * t2 * t2 * (C3 + ab.A3", "+ 0.25 * t2 * t2 * (2 * C3 + ab.A3"),)),
+    Fault("cs-doubled", "spherical aberration counts twice", ("thon_rings",), ((PHY, "const th = Math.sqrt(t2), ph = Math.atan2(ky, kx);", "const th = Math.sqrt(t2), ph = Math.atan2(ky, kx); C3 *= 2;"),)),
     Fault("no-envelope", "energy spread does not limit TEM images", ("info_limit",), ((SIM, "const Et = Math.exp(-0.5 * Math.PI * Math.PI * lam * lam * D * D * k2 * k2);", "const Et = 1;"),)),
     Fault("width-mixup", "energy spread: full width used as if it were the standard deviation", ("info_limit",), ((PRO, "sE = pr.dE / 2.355 / E", "sE = pr.dE / E"),)),
     Fault("probe-ignores-spread", "energy spread does not blur the scanning probe (as in the original)", ("probe_blur",), ((SIM, "df + (q / 2) * D, Cs, ab)", "df, Cs, ab)"),)),
