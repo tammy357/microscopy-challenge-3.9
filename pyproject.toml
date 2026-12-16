@@ -10,3 +10,7 @@ test = ["pytest"]
 
 [tool.setuptools.packages.find]
 include = ["twin_referee*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["external", "evidence", "docs", "notebooks"]

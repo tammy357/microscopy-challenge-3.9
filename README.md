@@ -59,6 +59,7 @@ python -m twin_referee audit --twin original      # 37 experiments, one to two m
 python -m twin_referee audit --twin repaired      # the same with the six fixes
 sh scripts/reproduce_all.sh                       # six short scripts, one per finding, using only the hackathon kit
 python -m pytest                                  # 12 tests of the referee itself, no simulator needed
+python scripts/check_limits.py                    # proves no law's limits were moved after it was written
 ```
 
 TEM-view's own test suite passes on both twins, so the six fixes break nothing it tests: 25 passed and 1 skipped either way
@@ -123,7 +124,8 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 - Two runs of the first composition check disagreed (x1.18 and x1.25, with the limit at x1.20), because one X-ray spectrum was too noisy. We
   repeated it with 50 times more counts.
 - The referee accused the focus rings. It had compared them with the defocus we asked for, while the twin had quietly limited the knob.
-- Three measurements were too coarse or biased and were rebuilt. No limit has changed since the first commit.
+- Three measurements were too coarse or biased and were rebuilt. No limit has moved since the law was written: all fourteen were fixed in
+  the first commit, and [`scripts/check_limits.py`](scripts/check_limits.py) reads every commit in the history and prints any that moved.
 - Our first autofocus comparison ran on microscopes with settings left over from other tests. It was repeated from fresh starts.
 
 ## Limits
