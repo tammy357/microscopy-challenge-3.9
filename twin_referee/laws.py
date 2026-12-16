@@ -195,25 +195,36 @@ def run_haadf(tem, t1_nm, t2_nm):
     return dict(value=r / e, err=0.03 * r / e, measured=f"x{r:.2f} brighter from {t1_nm:g} to {t2_nm:g} nm", expected=f"x{e:.2f} (full multislice)")
 
 
-def run_zcontrast(tem, kV):
-    """Four groups of 16 well-separated atoms on a thin carbon support; a group's total is 16 times one atom's signal."""
-    Z = {"Si": 14, "Ge": 32, "Ag": 47, "Au": 79}
-    at = dict(zip(Z, ((-18, -18), (18, -18), (-18, 18), (18, 18))))
-    atoms = [(s, X + 2.5 * i - 3.75, Y + 2.5 * j - 3.75) for s, (X, Y) in at.items() for i in range(4) for j in range(4)]
-    tem.set_profile(tem._start_profile)
-    tem.load_xyz(f"{len(atoms)}\nsingle atoms\n" + "\n".join(f"{s} {x} {y} 0" for s, x, y in atoms))
-    tem.set(mode="stem", kV=kV, corrector=True, realistic=False, detector="haadf", fov_nm=8, thickness_nm=1, defocus_nm=0, convergence_mrad=30)
-    a = tem.acquire()
-    im, px = np.array(a["image"], float), a.calibration["pixel_A"]
-    n = im.shape[0]
-    yy, xx = (np.mgrid[:n, :n] - (n - 1) / 2) * px
-    far = np.min([np.maximum(abs(xx - X), abs(yy - Y)) for X, Y in at.values()], axis=0) > 9
-    area = {s: np.maximum(abs(xx - X), abs(yy - Y)) < 7 for s, (X, Y) in at.items()}
-    v = np.array([(im[area[s]] - im[far].mean()).sum() for s in Z])
-    noise = im[far].std() * np.sqrt(area["Si"].sum()) * 3 / px ** 0.5      # support texture, correlated over about 3 A
-    z, w = np.log(list(Z.values())), np.clip(v, 1e-9, None) / noise
-    (m, _), cov = np.polyfit(z, np.log(np.clip(v, 1e-9, None)), 1, w=w, cov="unscaled")
-    return dict(value=m, err=2 * np.sqrt(cov[0, 0]), measured=f"atoms of Si, Ge, Ag, Au: brightness ~ Z^{m:.2f}", expected="Z^1.6 to Z^2")
+def run_zcontrast(tem, kV, convergence_mrad):
+    """Groups of 16 well-separated atoms on a thin carbon support. Each element, and an empty group, visits each of five places
+    in turn, so the uneven support under a group is measured there and subtracted."""
+    Z = {"Si": 14, "Ge": 32, "Ag": 47, "Au": 79, "": 0}
+    places, names = ((-21, -21), (21, -21), (0, 0), (-21, 21), (21, 21)), list(Z)
+    v = np.zeros((5, 5))                                        # element, place
+    for turn in range(5):
+        here = {names[(i + turn) % 5]: i for i in range(5)}
+        atoms = [(e, places[i][0] + 2.5 * p - 3.75, places[i][1] + 2.5 * q - 3.75) for e, i in here.items() if e for p in range(4) for q in range(4)]
+        tem.set_profile(tem._start_profile)
+        tem.load_xyz(f"{len(atoms)}\nsingle atoms\n" + "\n".join(f"{e} {x} {y} 0" for e, x, y in atoms))
+        cx, cy = np.mean([a[1] for a in atoms]), np.mean([a[2] for a in atoms])     # the twin centres a structure on its mean
+        tem.set(mode="stem", kV=kV, corrector=True, realistic=False, detector="haadf", fov_nm=8, thickness_nm=1, defocus_nm=0, convergence_mrad=convergence_mrad)
+        tem.move(dx_nm=-cx / 10, dy_nm=-cy / 10)
+        a = tem.acquire()
+        im, px = np.array(a["image"], float), a.calibration["pixel_A"]
+        n = im.shape[0]
+        yy, xx = (np.mgrid[:n, :n] - (n - 1) / 2) * px
+        for e, i in here.items():
+            v[names.index(e), i] = im[np.maximum(abs(xx - places[i][0]), abs(yy - places[i][1])) < 7].sum() * px**2
+    d = v[:4] - v[4]                                            # each element minus the empty group at the same place
+    z = np.log([Z[e] for e in names[:4]])
+    sd = v[4].std(ddof=1)                                       # how much the bare support varies from place to place
+
+    def power(k):                                               # weighted fit: faint silicon counts for less than bright gold
+        s = np.clip(d[:, k].mean(1), 1e-9, None)
+        return np.polyfit(z, np.log(s), 1, w=s / sd)[0]
+    m = power(list(range(5)))
+    ms = [power([k for k in range(5) if k != i]) for i in range(5)]
+    return dict(value=m, err=2 * np.sqrt(4 / 5 * ((np.array(ms) - np.mean(ms)) ** 2).sum()) + 0.02, measured=f"atoms of Si, Ge, Ag, Au: brightness ~ Z^{m:.2f}", expected="Z^1.6 to Z^2")
 
 
 def si_fraction(fov_nm, n=1200):
@@ -308,7 +319,7 @@ LAWS = {l.id: l for l in (
         "Rutherford scattering gives 2 and screening lowers it; the challenge brief names 1.7.",
         (c("Treacy, Microsc. Microanal. 17, 847 (2011)", "https://pubmed.ncbi.nlm.nih.gov/22051035/", "annular dark-field STEM image intensity of single atoms depends on atomic number Z to the power 1.6 to 2, atom-by-atom chemical analysis"),
          c("Krivanek et al., Nature 464, 571 (2010)", "https://pubmed.ncbi.nlm.nih.gov/20336141/", "annular dark-field STEM image intensity of single atoms depends on atomic number Z to the power 1.6 to 2, atom-by-atom chemical analysis")),
-        dict(kV=KV), (dict(kV=200), dict(kV=80)), run_zcontrast),
+        dict(kV=KV, convergence_mrad=(15, 30)), (dict(kV=200, convergence_mrad=22), dict(kV=80, convergence_mrad=22)), run_zcontrast),
     Law("composition_zoom", "Composition from X-rays does not depend on the zoom", "X-ray / true composition, relative to 20 nm", (1 / 1.2, 1.2),
         "Ordinary quantification is good to about 10 %; 20 % was the limit set before the first run.",
         (c("Watanabe and Williams, J. Microsc. 221, 89 (2006)", "https://pubmed.ncbi.nlm.nih.gov/16499549/", "Cliff-Lorimer quantitative X-ray microanalysis of thin specimens, composition from peak intensity ratio independent of probe or magnification"),),

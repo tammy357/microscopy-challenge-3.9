@@ -6,10 +6,10 @@
   "damage_any_mode": "holds",
   "damage_threshold": "holds",
   "damage_voltage": "holds",
-  "radiolysis_voltage": "undecided",
+  "radiolysis_voltage": "holds",
   "probe_blur": "holds",
   "info_limit": "holds",
-  "thon_rings": "broken once",
+  "thon_rings": "holds",
   "lattice_spacing": "holds",
   "haadf_thickness": "holds",
   "z_contrast": "undecided",
@@ -17,5 +17,5 @@
   "eels_thickness": "holds"
  },
  "broken": [],
- "seconds": 67
+ "seconds": 54
 }

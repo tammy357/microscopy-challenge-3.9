@@ -11,7 +11,10 @@ import struct
 import zlib
 from pathlib import Path
 import numpy as np
-from mcp.server.fastmcp import FastMCP, Image
+try:
+    from mcp.server.mcpserver import Image, MCPServer                       # mcp 2
+except ImportError:
+    from mcp.server.fastmcp import FastMCP as MCPServer, Image              # mcp 1
 from .laws import LAWS
 from .referee import Ledger, Referee
 from .twin import connect, connect_folder
@@ -34,7 +37,7 @@ def png(a):
 
 
 def make(ref):
-    app = FastMCP("twin-referee", instructions=RULES)
+    app = MCPServer("twin-referee", instructions=RULES)
 
     @app.tool()
     def laws() -> list:
