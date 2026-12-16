@@ -36,7 +36,7 @@ def focal_spread(kV, Cc_mm, dE_eV, dVV=1e-6, dII=5e-7):
 
 
 def knock_on_barn(kV, Ed_eV=21.14, Z=6, A=12.011):
-    """McKinley-Feshbach cross-section (barn) for knocking out an atom at rest. Ed for graphene from Meyer et al. 2012."""
+    """McKinley-Feshbach cross-section (barn) for knocking out an atom at rest. Ed for graphene: Susi et al. 2016, Fig. 2."""
     mc2, E = MC2 * 1e3, kV * 1e3
     Tmax = 2 * E * (E + 2 * mc2) / (A * 931.49410e6)
     if Tmax <= Ed_eV:

@@ -1,4 +1,4 @@
-"""Thirteen laws of physics as executable checks.
+"""Fourteen laws of physics as executable checks.
 
 Every law gives one number: what the twin did, divided by what physics says it should do (or the number named in `quantity`).
 The allowed band of each law was written here before the law was first run, with the reason beside it. An agent can choose
@@ -132,12 +132,12 @@ def run_radiolysis(tem, dose):
         s = M.find_spots(first, k, 0.10, 0.22, n_max=16)
         I = lambda p: sum(M.spot_sum(p, i, j, 4) for i, j, _ in s)
         t, y, I0 = [0.0], [1.0], I(first)
-        while y[-1] > 0.35 and len(t) < 80:
-            y.append(I(tem.acquire(steps=10)["pattern"]) / I0)
-            t.append(t[-1] + 10)
+        while y[-1] > 0.35 and len(t) < 200:
+            y.append(I(tem.acquire(steps=4)["pattern"]) / I0)
+            t.append(t[-1] + 4)
         half[kV] = float(np.interp(0.5, y[::-1], t[::-1])) if y[-1] < 0.5 else np.nan
     q, e = half[80] / half[300], P.beta2(80) / P.beta2(300)
-    return dict(value=q / e, err=2 * 5 / half[80] * q / e, measured=f"spots fade to half after {q:.2f} x the 300 kV dose", expected=f"{e:.2f} x (stopping power, about 1 / v2)")
+    return dict(value=q / e, err=4 / half[80] * q / e, measured=f"spots fade to half after {q:.2f} x the 300 kV dose", expected=f"{e:.2f} x (stopping power, about 1 / v2)")
 
 
 # ---------------------------------------------------------------------------------------------------- optics
@@ -249,6 +249,7 @@ def c(text, url, query):
     return dict(text=text, url=url, valency_query=query)
 
 
+SUSI = c("Susi et al., Nat. Commun. 7, 13040 (2016)", "https://pubmed.ncbi.nlm.nih.gov/27721420/", "isotope analysis in the transmission electron microscope graphene displacement threshold energy eV fitted from 12C and 13C displacement cross sections")
 MEYER = c("Meyer et al., Phys. Rev. Lett. 108, 196102 (2012)", "https://arxiv.org/abs/1203.2372", "graphene knock-on displacement cross section measurement electron energy")
 KV = [80, 200, 300]
 LAWS = {l.id: l for l in (
@@ -268,14 +269,15 @@ LAWS = {l.id: l for l in (
         dict(mode=["stem", "diff", "eds", "eels", "cbed", "oah"], kV=[200, 300], dose=(1000, 8000)),
         (dict(mode="stem", kV=200, dose=4000), dict(mode="diff", kV=200, dose=4000), dict(mode="eels", kV=300, dose=2000)), run_damage_mode),
     Law("damage_threshold", "An 80 kV beam cannot knock atoms out of perfect graphene", "loss at 80 kV / loss at 200 kV", (0.0, 0.05),
-        "The measured cross-section at 80 kV is orders of magnitude below that at 200 kV.", (MEYER,),
+        "McKinley-Feshbach with the 21.14 eV threshold of Susi et al. gives zero at 80 kV; 5 % leaves room for thermal motion.", (MEYER, SUSI),
         dict(mode=["tem", "stem"], dose=(1000, 8000)), (dict(mode="tem", dose=4000), dict(mode="stem", dose=4000)), run_damage_low),
     Law("damage_voltage", "Knock-on damage grows only slowly from 200 to 300 kV", "increase / increase expected", (0.5, 2.0),
-        "McKinley-Feshbach cross-sections with the graphene threshold of 21.14 eV; a factor of two is generous.", (MEYER,),
+        "McKinley-Feshbach cross-sections with the 21.14 eV threshold of Susi et al.; a factor of two is generous.", (MEYER, SUSI),
         dict(mode=["tem", "stem"], dose=(500, 4000)), (dict(mode="tem", dose=2000), dict(mode="stem", dose=2000)), run_damage_kV),
     Law("radiolysis_voltage", "A slower beam destroys a beam-sensitive crystal at a lower dose", "dose ratio / ratio expected", (0.75, 1.33),
         "Radiolysis follows the energy deposited, about 1 / v2 between 80 and 300 kV.",
-        (c("Egerton, Microsc. Res. Tech. 75, 1550 (2012)", "https://pubmed.ncbi.nlm.nih.gov/22807142/", "radiolysis damage dose scales with incident electron velocity squared, accelerating voltage 10 to 300 kV beam-sensitive specimens"),),
+        (c("Egerton, Microsc. Res. Tech. 75, 1550 (2012)", "https://pubmed.ncbi.nlm.nih.gov/22807142/", "radiolysis damage dose scales with incident electron velocity squared, accelerating voltage 10 to 300 kV beam-sensitive specimens"),
+         c("Yoshida et al., Microscopy (2023), doi:10.1093/jmicro/dfac068", "https://pubmed.ncbi.nlm.nih.gov/36495192/", "electron dose for radiolysis damage depends on beam energy as velocity squared, inverse inelastic cross section, 80 kV versus 300 kV critical dose ratio")),
         dict(dose=(1, 8)), (dict(dose=2), dict(dose=4)), run_radiolysis),
     Law("probe_blur", "A lens and gun with a wide energy spread blur the scanning probe", "contrast lost / loss expected", (0.6, 1.4),
         "Wave optics averaged over the focal spread; 40 % slack for specimen effects.",
@@ -293,14 +295,14 @@ LAWS = {l.id: l for l in (
         (dict(kV=200, defocus_nm=-150, corrector=True), dict(kV=300, defocus_nm=-200, corrector=False), dict(kV=80, defocus_nm=-100, corrector=True)), run_thon),
     Law("lattice_spacing", "Diffraction spots give the crystal's known spacing at every voltage", "measured / known spacing", (0.99, 1.01),
         "Careful selected-area diffraction reaches 0.1 %; 1 % is an ordinary calibration.",
-        (c("Czigany and Kis, Microsc. Res. Tech. (2022)", "https://pubmed.ncbi.nlm.nih.gov/36069159/", "electron diffraction lattice parameter measurement accuracy camera length calibration standard SAED"),),
+        (c("Czigany and Kis, Microsc. Res. Tech. 86, 144 (2023)", "https://pubmed.ncbi.nlm.nih.gov/36069159/", "electron diffraction lattice parameter measurement accuracy camera length calibration standard SAED"),),
         dict(specimen=["sto", "si"], kV=KV), tuple(dict(specimen="sto", kV=k) for k in KV), run_spacing),
     Law("haadf_thickness", "A thicker crystal scatters more electrons onto the dark-field detector", "brightness gain / gain expected", (0.6, 1.6),
         "Full multislice (abTEM) with the twin's own detector angles; experiments match such simulations closely up to 120 nm.",
         (c("LeBeau et al., Phys. Rev. Lett. 100, 206101 (2008)", "https://pubmed.ncbi.nlm.nih.gov/18518557/", "quantitative HAADF STEM intensity on an absolute scale as a function of specimen thickness, SrTiO3"),),
         dict(t1_nm=(5, 20), t2_nm=(20, 80)), (dict(t1_nm=10, t2_nm=40), dict(t1_nm=5, t2_nm=20), dict(t1_nm=20, t2_nm=80)), run_haadf),
     Law("z_contrast", "Heavier atoms look brighter in dark field, as Z^1.6 to Z^2", "power of Z", (1.4, 2.0),
-        "Rutherford scattering gives 2; screening lowers it. Single-atom calculations and experiments fall near 1.6 to 1.8.",
+        "Rutherford scattering gives 2 and screening lowers it; the challenge brief names 1.7.",
         (c("Treacy, Microsc. Microanal. 17, 847 (2011)", "https://pubmed.ncbi.nlm.nih.gov/22051035/", "annular dark-field STEM image intensity of single atoms depends on atomic number Z to the power 1.6 to 2, atom-by-atom chemical analysis"),
          c("Krivanek et al., Nature 464, 571 (2010)", "https://pubmed.ncbi.nlm.nih.gov/20336141/", "annular dark-field STEM image intensity of single atoms depends on atomic number Z to the power 1.6 to 2, atom-by-atom chemical analysis")),
         dict(kV=KV), (dict(kV=200), dict(kV=80)), run_zcontrast),
