@@ -68,7 +68,8 @@ cost and explanation (88 experiments against 296, and a named cause), not detect
 Our first heating law was too broad: a full multislice calculation showed that spots can brighten on heating in thick crystals, so the law
 is now limited to 3 nm and the referee refuses thicker samples. The referee accused the focus rings before we noticed that the twin quietly
 limits the defocus knob. Two composition runs disagreed because one X-ray spectrum was too noisy. Three measurements were rebuilt for bias
-or noise. No limit has moved since its law was written, and `scripts/check_limits.py` reads the whole git history and proves it.
+or noise. No allowed range has moved since the laws were written, but after the first audit we raised the doses of the damage experiments, which is
+what confirmed the damage-versus-voltage break; `scripts/check_limits.py` lists every such change from the git history.
 
 ### Limits
 

@@ -129,8 +129,10 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 - Two runs of the first composition check disagreed (x1.18 and x1.25, with the limit at x1.20), because one X-ray spectrum was too noisy. We
   repeated it with 50 times more counts.
 - The referee accused the focus rings. It had compared them with the defocus we asked for, while the twin had quietly limited the knob.
-- Three measurements were too coarse or biased and were rebuilt. No limit has moved since the law was written: all fourteen were fixed in
-  the first commit, and [`scripts/check_limits.py`](scripts/check_limits.py) reads every commit in the history and prints any that moved.
+- Three measurements were too coarse or biased and were rebuilt. No allowed range has moved since the laws were first written, but the
+  standard experiments did change once, after the first audit: the four damage laws got higher doses, radiolysis lower ones, and Z-contrast
+  a fixed convergence angle. The higher dose is what turned damage-versus-voltage from "broken once" into a confirmed break, so it is the
+  least secure of the seven. [`scripts/check_limits.py`](scripts/check_limits.py) reads every commit and lists each of these changes.
 - Our first autofocus comparison ran on microscopes with settings left over from other tests. It was repeated from fresh starts.
 
 ## Limits
