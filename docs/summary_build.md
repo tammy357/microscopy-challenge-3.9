@@ -24,7 +24,8 @@ rejected if the log does not support it.
 ### What we found
 
 TEM-view breaks 7 of the 14 laws. They share six causes, and for each cause there is a small patch. With the six patches in place the
-same 37 experiments find nothing broken, and TEM-view's own test suite still passes unchanged (25 passed, 1 skipped, either way).
+same 37 experiments find nothing broken, and TEM-view's own test suite still passes unchanged (25 passed, 1 skipped, either way). Over 20
+repeat audits, six of the seven break every time and damage-versus-voltage in 12 of 20; the repaired twin is never accused (0 of 280).
 
 | Finding | TEM-view | Physics |
 | --- | --- | --- |
@@ -58,18 +59,20 @@ the right law in 18, confirmed by two independent experiments. In 3 it reported 
 working as intended. It missed 4, exactly the 4 the list had marked as too small to see or outside what any of the laws look at. It never
 accused a law wrongly.
 
-Then the computer sabotaged the microscope in secret: eight sealed rounds, each with a random fault or none, each answer published as a
-fingerprint before the agent started, and a budget of 16 experiments instead of the 37 of a full audit. The agent found all five faults a
+Then the computer sabotaged the microscope in secret: eight sealed rounds, each with a random fault or none, each answer recorded as a
+fingerprint before the first round, and a budget of 16 experiments instead of the 37 of a full audit. The agent found all five faults a
 law can see, with the right cause, cleared both clean twins, and missed the one fault outside the laws, in 88 experiments against 296.
-This is a demonstration, not a benchmark: the agent had written the fault list, so it knew what kinds of fault exist, though not which one
-it faced.
+This is a demonstration, not a blind test: the agent was Claude in the same chat that wrote the code, the answers sat on the same machine,
+and it had written the fault list. The fixed 37-experiment audit reaches the same verdicts on the same eight twins, so the agent's gain is
+cost and explanation (88 experiments against 296, and a named cause), not detection.
 
 ### What we got wrong
 
 Our first heating law was too broad: a full multislice calculation showed that spots can brighten on heating in thick crystals, so the law
 is now limited to 3 nm and the referee refuses thicker samples. The referee accused the focus rings before we noticed that the twin quietly
 limits the defocus knob. Two composition runs disagreed because one X-ray spectrum was too noisy. Three measurements were rebuilt for bias
-or noise. No limit has moved since its law was written, and `scripts/check_limits.py` reads the whole git history and proves it.
+or noise. No allowed range has moved since the laws were written, but after the first audit we raised the doses of the damage experiments, which is
+what confirmed the damage-versus-voltage break; `scripts/check_limits.py` lists every such change from the git history.
 
 ### Limits
 
