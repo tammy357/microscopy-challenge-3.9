@@ -15,6 +15,12 @@ advance. We ran it on TEM-view, the twin used in this hackathon.
 TEM-view breaks 7 of the 14 laws. Each one was broken by at least two different experiments. The seven share six causes, and for each
 cause there is a small fix. With the fixes in place, the same tests find nothing broken.
 
+We repeated the whole audit 20 times on each twin, because damage and X-ray counts are random and the twin has no seed
+(`evidence/repeats/`). Six of the seven break in every run. The seventh, damage from 200 to 300 kV, is confirmed in 12 of 20 runs and broken
+by only one of its two experiments in the rest: its margin is small in the standard audit, although the dedicated reproduction measures
+2.5 to 2.8 times against 1.13 in five runs out of five. The repaired twin passes all 14 laws in all 20 runs: no false accusation in 280
+verdicts, and one "undecided".
+
 ![Every experiment on both twins against the allowed range](docs/verdicts.png)
 
 | Finding | TEM-view | Physics | Who gets hurt |

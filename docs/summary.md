@@ -24,7 +24,8 @@ rejected if the log does not support it.
 ### What we found
 
 TEM-view breaks 7 of the 14 laws. They share six causes, and for each cause there is a small patch. With the six patches in place the
-same 37 experiments find nothing broken, and TEM-view's own test suite still passes unchanged (25 passed, 1 skipped, either way).
+same 37 experiments find nothing broken, and TEM-view's own test suite still passes unchanged (25 passed, 1 skipped, either way). Over 20
+repeat audits, six of the seven break every time and damage-versus-voltage in 12 of 20; the repaired twin is never accused (0 of 280).
 
 | Finding | TEM-view | Physics |
 | --- | --- | --- |
