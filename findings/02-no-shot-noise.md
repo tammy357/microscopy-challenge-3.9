@@ -31,6 +31,7 @@ STEM image   identical at 0.5 and 20000 e/A2: True
 diffraction  identical at 0.5 and 20000 e/A2: True
 4D-STEM      identical at 0.5 and 20000 e/A2: True
 ```
+The X-ray counts are drawn at random and the twin exposes no seed, so the last line moves between runs: over five runs it ran from 1.24 to 1.28, always above the 1.20 limit. The two diffraction lines repeat exactly.
 
 ## What should happen
 
@@ -42,7 +43,16 @@ Electrons arrive one by one, so an image recorded with N electrons per pixel has
 Anything that learns from this data learns that dose does not matter. We ran the organisers' own autofocus example
 (`challenges/02-auto-alignment/baseline_submission.py`, unchanged, seeds 1 to 10, a fresh microscope each time):
 
-AUTOFOCUS_TABLE
+| Dose (electrons per square angstrom) | 0.5 | 2 | 5 | 10 | 20 | 50 | 400 | 20,000 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TEM-view as supplied | 10/10 | 10/10 | | 10/10 | | 10/10 | 10/10 | 10/10 |
+| with the noise fix only | | 0/10 | 6/10 | 10/10 | 10/10 | 10/10 | 10/10 | |
+| with all six fixes | | 0/10 | 0/10 | 5/10 | 10/10 | 10/10 | 10/10 | 10/10 |
+
+As supplied it succeeds at every dose, and returns the same ten scores at 0.5 as at 20,000. With the noise put back the same routine
+fails at 2 and is reliable from about 10 to 20, which means an agent tuned on this twin would choose a dose at least twenty times too
+low. The organisers' own scorer gives the same answer: `evaluate.py --task tem-focus-stig --seeds 1-10` scores 10/10 as supplied at
+0.5, and 0/10 at 2 and 10/10 at 10 once the noise is back (`scripts/autofocus_at_dose.py`, `evidence/autofocus_official_scorer.json`).
 
 Challenge 2 scores alignment routines on this data, so they are all tested in a microscope without noise. X-ray, energy-loss and hologram
 data do respond to dose.

@@ -31,6 +31,7 @@ eds   atoms lost:    0 of 2495
 eels  atoms lost:    0 of 2495
 ronch atoms lost:    0 of 2495
 ```
+Damage events are drawn at random and the twin exposes no seed, so the two counts move between runs: over five runs TEM lost 193 to 239 atoms and STEM 182 to 233. The five zeros were zero every time.
 
 ## What should happen
 

@@ -31,6 +31,7 @@ abf   image identical: True   contrast 0.083 -> 0.083
 bf    image identical: False  contrast 0.056 -> 0.003
 ```
 
+
 ## What should happen
 
 Electrons of different energy focus at different heights, so chromatic aberration and energy spread widen the probe and lower the contrast

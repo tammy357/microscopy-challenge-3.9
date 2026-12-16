@@ -3,6 +3,7 @@
 python -m twin_referee audit --twin original            every law's standard experiments on one twin
 python -m twin_referee faults                           the same on every planted fault, to measure the referee itself
 python -m twin_referee laws                             the laws, their limits and their sources
+python -m twin_referee build --twin repaired            prints the folder of a prepared twin, for use with other tools
 """
 import argparse
 import json
@@ -40,9 +41,15 @@ def main():
     f.add_argument("--only", nargs="*")
     f.add_argument("--part", default="1/1", help="e.g. 1/2 and 2/2 in two terminals")
     sub.add_parser("laws")
+    b = sub.add_parser("build")
+    b.add_argument("--twin", default="repaired", help="original, repaired, noise-only, or a planted fault")
     o = ap.parse_args()
     if o.cmd == "audit":
         audit(o.twin, o.out)
+    elif o.cmd == "build":
+        from .faults import FAULTS
+        from .twin import build
+        print(build("noise-only", fixes=["02"]) if o.twin == "noise-only" else build(o.twin, fixes=o.twin != "original", edits=FAULTS[o.twin].edits if o.twin in FAULTS else ()))
     elif o.cmd == "laws":
         for x in LAWS.values():
             print(f"{x.id}: {x.statement}\n   measures {x.quantity}, allowed {x.band[0]:.2f} to {x.band[1]:.2f}. {x.why_band}\n   " + "; ".join(f"{q['text']} {q['url']}" for q in x.cites))

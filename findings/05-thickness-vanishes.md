@@ -26,6 +26,7 @@ Prints:
  80 nm: mean HAADF signal 0.0597
 ```
 
+
 ## What should happen
 
 A thicker crystal scatters more electrons onto the dark-field detector. Full multislice with the twin's own detector (66 to 200 mrad) gives

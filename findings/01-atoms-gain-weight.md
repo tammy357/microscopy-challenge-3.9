@@ -43,6 +43,7 @@ Prints:
 O/Si from X-rays, 4 nm field / 20 nm field = 1.28
 ```
 
+
 ## What should happen
 
 Vibration spreads an atom's potential. It cannot add to it. In a crystal thin enough for single scattering, each diffraction
