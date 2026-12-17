@@ -2,7 +2,8 @@
 
 ## An AI agent drives a digital twin of an electron microscope. Plain code decides whether the laws of physics hold.
 
-**Challenge 3.9, TEM-view Physics Audit. Machine Learning for Microscopy Hackathon 3.**
+**Challenge 3.9, TEM-view Physics Audit. Machine Learning for Microscopy Hackathon 3.**\
+Code and logs: <https://github.com/tammy357/microscopy-challenge-3.9>
 
 ### Why
 
@@ -24,8 +25,7 @@ Fourteen laws of electron microscopy, each with an allowed range fixed before te
 (abTEM multislice, McKinley-Feshbach cross-sections). An agent reads a law, proposes an experiment with a reason, runs it on the twin
 through MCP, and files one report. Plain code does everything that decides anything: it measures the result, compares it with the range,
 and gives the verdict. The agent cannot test a law where the law does not apply, and cannot accuse a law until two different experiments
-have broken it. Every proposal is logged before it is measured, in a hash-chained log where a changed or missing line shows, and the final
-report is rejected if the log does not support it.
+have broken it. Every proposal is logged before it is measured, in a hash-chained log, and a report the log does not support is rejected.
 
 | Finding | TEM-view | Physics |
 | --- | --- | --- |
@@ -46,8 +46,9 @@ We ran the organisers' autofocus example, unchanged, on ten misaligned microscop
 as supplied it returns the same ten scores at 0.5 as at 20,000 e/Å², and the scorer logs a dose of 0 every time. We then asked Claude
 Sonnet 5.5 for the lowest dose at which this autofocus works nine times in ten, in a test pre-registered before the first run. On the twin
 as supplied it chose 0.5 in 5 of 5 runs, a dose that fails ten times in ten once TEM-view's own noise is on. Given the referee's trust
-report, it tested on the repaired twin instead and chose 20 in 5 of 5 runs, which works. The 15 runs cost $0.12; a fixed script makes the
-same choices, so this is what any tuning loop does on a twin without noise.
+report, it tested on the repaired twin instead and chose 20 in 5 of 5 runs, which works. The 15 runs cost $0.12. Opus 5.5 and Haiku
+5.5 (exploratory) chose the same doses; Opus even re-tested 0.5, and the noise-free twin gave ten in ten again. Any tuning loop, script
+or model, does this on a twin without noise.
 
 ### How good is the referee?
 
@@ -57,14 +58,14 @@ It never accused a law wrongly.
 
 Then the computer sabotaged the microscope in secret: eight sealed rounds, each with a random fault or none, each answer recorded as a
 fingerprint before the first round, and a budget of 16 experiments instead of the 37 of a full audit. The agent found all five faults a
-law can see, with the right cause, cleared both clean twins, and missed the one fault outside the laws, in 88 experiments against 296.
-This is a demonstration, not a blind test: the agent was Claude in the same chat that wrote the code, the answers sat on the same machine,
-and it had written the fault list. The fixed 37-experiment audit reaches the same verdicts on the same eight twins, so the agent's gain is
-cost and explanation (88 experiments against 296, and a named cause), not detection.
+law can see, with the right cause, cleared both clean twins, and missed the one fault outside the laws. This is a demonstration, not a blind test: the agent was Claude in the same chat that wrote the code, the answers sat on the same machine,
+and it had written the fault list. The fixed 37-experiment audit reaches the same verdicts on the same eight twins, so what the agent adds
+is a lower cost (88 experiments against 296) and a named cause, not detection.
 
 Could a language model referee instead? Given the same logs, Claude Haiku 5.5 named exactly the laws the code calls broken in all 36
-answers, but wrote "holds" in 17 of 18 answers where one experiment had broken a law, dropping the only warning of three real faults
-(a first run, spoiled by our own token limit, is kept in the repository).
+answers, but wrote "holds" in 17 of 18 answers where one experiment had broken a law, dropping the only warning of three real faults.
+Sonnet 5.5 and Opus 5.5 (exploratory) also missed nothing but handled single breaks inconsistently: Sonnet dropped 5 of 6 warnings,
+Opus dropped 4 and convicted on 2. Only code applies the rule the same way every time. (Our first run, spoiled by our token limit, is kept.)
 
 ### What we got wrong
 
@@ -82,9 +83,8 @@ Similar auditors exist for other kinds of simulator; our searches found none for
 
 ### Reproduce
 
-`sh scripts/get_twin.sh && python -m twin_referee audit --twin original` runs the audit in about a minute, and a Colab notebook runs
-everything. A static page, the Referee Court (`docs/court/`), replays the agent's sessions and re-verifies every fingerprint in the browser. Claude (Opus 5.5) wrote the code, ran the experiments and was the agent; code, not Claude, gives the verdicts. Valency MCP
-found the paper behind every law, and the referee re-checks all 16 sources live through MCP Bond. A team member repeated the first six
-checks in Colab.
+`sh scripts/get_twin.sh && python -m twin_referee audit --twin original` runs the audit in about a minute; a Colab notebook runs
+everything, and a team member repeated the first six checks there. The Referee Court (`docs/court/`), a static page, replays the agent's
+sessions and re-verifies every fingerprint in the browser. Claude (Opus 5.5) wrote the code, ran the experiments and was the agent; code,
+not Claude, gives the verdicts. Valency MCP found the paper behind every law; the referee re-checks all 16 live through MCP Bond.
 
-**Code, logs and findings: <https://github.com/tammy357/microscopy-challenge-3.9>**

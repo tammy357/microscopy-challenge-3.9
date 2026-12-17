@@ -184,6 +184,23 @@ def main():
         add("m2_run2", "M2 run 2: Claude Haiku 5.5 as referee of the same logs, per log and condition",
             {f"{x['log']} / {x['condition']}": f"answered {x.get('answered', x['calls'])} of {x['calls']}; with a false accusation {x['with_false_accusation']}, "
              f"with a miss {x['with_miss']}" for x in t["summary"]}, "evidence/m2/run2/results.json", "summary written by scripts/m2_llm_judge.py")
+    for f in sorted((EV / "m1" / "models").glob("*/results.json")):
+        t = json.load(open(f))
+        led = json.load(open(f.parent / "ledger.json"))
+        add(f"m1_{t['model']}", f"Exploratory addendum: the same dose task with {t['model']}",
+            {a: f"{v['success']} of {v['runs']} work; doses chosen {v['doses']}" for a, v in t["summary"].items() if v["runs"]}
+            | {"cost": f"${led['spent_usd']:.4f}"}, str(f.relative_to(ROOT)), "summary written by scripts/m1_agent.py --model")
+        reps = {r["run"]: [x["dose"] for x in r["tests"]] for r in t["runs"] if r["arm"] == "unguarded"}
+        add(f"m1_{t['model']}_repeats", f"Unguarded runs of {t['model']} that tested the dose they chose more than once",
+            f"{sum(v.count(min(v)) > 1 for v in reps.values())} of {len(reps)}", str(f.parent.relative_to(ROOT)) + "/runs/unguarded_*.json",
+            "count of the lowest tested dose in each run's tests")
+    m2m = EV / "m2" / "models" / "summary.json"
+    if m2m.exists():
+        t = json.load(open(m2m))
+        add("m2_models", "Exploratory: other Claude models as referee of the same logs, rule only",
+            {x["model"]: f"{x['answered']} of {x['calls']} answered; with a false accusation {x['with_false_accusation']}, with a miss "
+             f"{x['with_miss']}; single breaks kept as a warning {x['single_breaks_flagged']} of {x['single_breaks']}; verdict pairs {x['pairs']}"
+             for x in t["models"]} | {"cost": f"${t['spent_usd_claude']:.2f}"}, "evidence/m2/models/summary.json", "summary written by scripts/m2_models.py")
     bond = EV / "valency" / "bond_check.json"
     if bond.exists():
         t = json.load(open(bond))

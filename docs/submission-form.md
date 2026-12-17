@@ -31,4 +31,7 @@ docs/summary.pdf in the repository
 **How AI was used**
 Built by one person with Claude (Anthropic, Opus 5.5) as an AI assistant. Claude wrote most of the code and text and ran the experiments
 under my direction. I chose the challenge, set the goals and the rules, checked the results, and repeated the first six checks
-independently in Colab. The verdicts come from code, not from Claude. Valency MCP found the paper behind every law, and the referee's own code checks every source live through MCP Bond.
+independently in Colab. The verdicts come from code, not from Claude. Through the Claude API, Claude Sonnet 5.5 was the agent in the pre-registered dose test,
+Opus 5.5 and Haiku 5.5 repeated it (exploratory), and Haiku, Sonnet and Opus were tested as referees against the code, every call with a
+hard spending cap and a ledger. Valency MCP found the paper behind every law, and the referee's own code checks every source live through
+MCP Bond.

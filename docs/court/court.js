@@ -338,10 +338,11 @@
   $("#bResetGame").onclick = () => { G.tests = []; $("#gameResult").className = "result"; game(); };
   game();
   if (C.saw) { $("#saw1").src = C.saw.as_supplied_0p5 || ""; $("#saw2").src = C.saw.noise_0p5 || ""; $("#saw3").src = C.saw.noise_20 || ""; }
+  const prettyModel = (s) => String(s).replace(/claude-([a-z]+)-(\d+)-(\d+)/g, (m, a, b, c) => `Claude ${a[0].toUpperCase()}${a.slice(1)} ${b}.${c}`);
   const ARM = { unguarded: "TEM-view as supplied", repaired: "the repaired twin only", guarded: "as supplied, plus the referee's report and the repaired twin" };
   if (C.m1_models && C.m1_models.length) {
     $("#claudeRuns").insertAdjacentHTML("beforebegin", `<div id="otherModels"><h2 style="margin-top:16px">Other Claude models, the same task (exploratory)</h2><table><tr><th>Model</th><th>Unguarded: works</th><th>Guarded: works</th><th>Doses chosen</th></tr>` +
-      C.m1_models.map((m) => `<tr><td>${esc(m.model)}</td><td>${m.summary.unguarded.success} of ${m.summary.unguarded.runs}</td><td>${m.summary.guarded.success} of ${m.summary.guarded.runs}</td><td class="kv">unguarded ${esc(m.summary.unguarded.doses.join(", "))}; guarded ${esc(m.summary.guarded.doses.join(", "))}</td></tr>`).join("") +
+      C.m1_models.map((m) => `<tr><td>${esc(prettyModel(m.model))}</td><td>${m.summary.unguarded.success} of ${m.summary.unguarded.runs}</td><td>${m.summary.guarded.success} of ${m.summary.guarded.runs}</td><td class="kv">unguarded ${esc(m.summary.unguarded.doses.join(", "))}; guarded ${esc(m.summary.guarded.doses.join(", "))}</td></tr>`).join("") +
       `</table><p class="muted">Not pre-registered: added afterwards, as described in evidence/m1/models/ADDENDUM.md.</p></div>`);
   }
   $("#claudeRuns").innerHTML = `<h2 style="margin-top:16px">What Claude Sonnet 5.5 chose, five runs per arm (pre-registered)</h2><div class="runs">` +
@@ -361,12 +362,12 @@
     $("#faultTable").innerHTML = `<table><tr><th>Planted fault</th><th>Should break</th><th>What the referee did</th></tr>` +
       C.faults.map((f) => `<tr><td>${esc(f.what)}</td><td>${esc(f.should_break.join(", ") || "nothing: too small or outside every law")}</td><td>${pill(OUT[f.outcome], f.outcome === "named" ? "holds" : f.outcome === "broken once" ? "broken once" : f.outcome === "wrong" ? "BROKEN" : "not tested")}</td></tr>`).join("") + `</table>`;
     const P = C.m2.pairs, keys = Object.keys(P).sort((a, b) => P[b] - P[a]);
-    $("#m2Table").innerHTML = `<p>${esc(C.m2.model)} was given the same logs, the laws, their ranges and the verdict rule, ${C.m2.calls} times. Each pair below is the code's verdict on a law, then the model's.</p><table><tr><th>Code → model</th><th>Law-by-law verdicts</th></tr>` +
+    $("#m2Table").innerHTML = `<p>${esc(prettyModel(C.m2.model))} was given the same logs, the laws, their ranges and the verdict rule, ${C.m2.calls} times. Each pair below is the code's verdict on a law, then the model's.</p><table><tr><th>Code → model</th><th>Law-by-law verdicts</th></tr>` +
       keys.map((k) => `<tr><td>${esc(k)}</td><td>${P[k]}</td></tr>`).join("") + `</table><p class="muted">No false accusation and no missed break. But where one of two experiments broke a law, the model mostly wrote “holds”: it drops the only warning of a real fault.</p>`;
     if (C.m2_models && C.m2_models.length) {
       $("#m2Table").insertAdjacentHTML("beforeend", `<h2 style="margin-top:14px">The same judging task, several models (rule alone)</h2><table><tr><th>Model</th><th>Answered</th><th>Answers with a false accusation</th><th>Answers with a miss</th><th>Single breaks kept as a warning</th></tr>` +
-        C.m2_models.map((m) => `<tr><td>${esc(m.model)}</td><td>${m.answered} of ${m.calls}</td><td>${m.with_false_accusation}</td><td>${m.with_miss}</td><td>${m.single_breaks_flagged} of ${m.single_breaks}</td></tr>`).join("") +
-        `</table><p class="muted">A single break is a law that one of two experiments broke: the code reports it as “broken once” and accuses nothing. Keeping it as a warning means answering “broken once” or “undecided” rather than “holds”.</p>`);
+        C.m2_models.map((m) => `<tr><td>${esc(prettyModel(m.model))}</td><td>${m.answered} of ${m.calls}</td><td>${m.with_false_accusation}</td><td>${m.with_miss}</td><td>${m.single_breaks_flagged} of ${m.single_breaks}</td></tr>`).join("") +
+        `</table><p class="muted">A single break is a law that one of two experiments broke: the code reports it as “broken once” and accuses nothing. Keeping it as a warning means answering “broken once” or “undecided” rather than “holds”. A false accusation is “BROKEN” where the code did not say so. Not pre-registered: exploratory.</p>`);
     }
     $("#bondTable").innerHTML = `<p>On ${esc(C.bond.checked)} the referee's own code made ${C.bond.calls} calls to Valency MCP Bond: ${C.bond.resolve} of ${C.bond.sources} cited papers resolve and ${C.bond.found_again} of ${C.bond.sources} are found again by the search stored beside their law. Log intact: ${C.bond.log_intact ? "yes" : "no"}.</p><table><tr><th>Source</th><th>Rank</th><th>Request id</th></tr>` +
       C.laws.flatMap((l) => l.valency).filter((v, i, a) => a.findIndex((x) => x.reference === v.reference) === i).map((v) => `<tr><td>${esc(v.reference)}</td><td>${v.rank ?? "–"}</td><td class="kv">${esc(short(v.request_ids.get_paper_by_id))}…</td></tr>`).join("") + `</table>`;

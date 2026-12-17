@@ -109,6 +109,13 @@ supplied twin has no shot noise. The 15 runs cost $0.12 in all ([`evidence/m1/`]
 the results). A fixed script makes the same three choices, so this shows what any tuning loop does on a twin without noise rather
 than a quirk of one model, and five runs per arm on one task is a demonstration, not a statistic.
 
+**Other models (exploratory).** After the pre-registered runs we wrote an addendum
+([`evidence/m1/models/ADDENDUM.md`](evidence/m1/models/ADDENDUM.md)) and repeated the unguarded and guarded arms with Claude Opus 5.5
+and Claude Haiku 5.5, five runs each, with everything else unchanged. Both did exactly what Sonnet did: 0.5 every time when unguarded
+(0 of 5 work) and 20 every time when guarded (5 of 5 work). In three of its five unguarded runs Opus did the careful thing and tested
+0.5 a second time before answering. It got ten in ten again, because a twin with no noise gives the same answer twice, so repeating a
+test cannot catch this. The 20 runs cost $0.18 for Opus and under a cent for Haiku ([`evidence/m1/models/`](evidence/m1/models/)).
+
 ## Run it
 
 You need Node.js 20 or later, Python 3.10 or later and git.
@@ -195,6 +202,14 @@ verdicts, 482 match the code exactly, and all 22 others are the model going easi
 code had a single break or could not decide, and once "undecided" for a single break. Those single breaks were three real planted
 faults that the agent went on to confirm, so a language-model referee would have dropped the only sign of them.
 
+**Other models (exploratory).** We then gave Claude Sonnet 5.5 and Claude Opus 5.5 the same six logs with the rule alone, twice each:
+12 answers per model, $0.80 for both ([`scripts/m2_models.py`](scripts/m2_models.py), [`evidence/m2/models/`](evidence/m2/models/)).
+Neither missed a law the code calls broken. On the six single breaks, Sonnet kept a warning once and wrote "holds" five times, like
+Haiku. Opus kept a warning on none: it wrote "holds" four times, and twice it called a single break "broken", which the rule written
+before the run counts as a false accusation. That fault (no relativity in the wavelength) was real, so Opus was right about the
+microscope but ahead of the evidence. Three models, three different ways of handling the same borderline case, and none of them the
+rule. The code applies the two-break rule the same way every time, which is why it has not accused a law wrongly in 25 planted faults.
+
 Our first try, on 16 December ([`evidence/m2/calls`](evidence/m2/calls)), stopped every answer at 800 tokens, before the model had
 written its verdicts, and scored the blank answers as "nothing broken". That run measured our token limit, not the model. We kept it
 to show the mistake. Run 2 changed only the limit, and counts an unfinished answer as no answer.
@@ -246,8 +261,9 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 
 - **Anthropic.** The agent is Claude, driving TEM-view through our MCP server ([`twin_referee/server.py`](twin_referee/server.py)). In
   the pre-registered test above, Claude Sonnet 5.5 chose a dose that fails every time on all five runs with the twin as supplied, and a
-  working dose on all five once it could read the referee's report. Claude Haiku 5.5 is the language-model judge we compare with the
-  code.
+  working dose on all five once it could read the referee's report. Claude Opus 5.5 and Claude Haiku 5.5 did the same in an
+  exploratory repeat. Haiku, Sonnet and Opus are the language-model judges we compare with the code. Both scripts take `--model` and a
+  hard spending cap, and `scripts/m2_models.py` also takes other vendors' models.
 - **Valency.** The referee's own code calls Valency MCP Bond ([`twin_referee/valency.py`](twin_referee/valency.py)).
   `python -m twin_referee literature` checks that every cited paper still resolves, that the search stored beside its law still finds
   it, and which papers treat the same physics, and seals each call's request id in a hash-chained log. The agent's `why()` tool asks
@@ -273,8 +289,8 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 | `findings/` | six reports in the challenge's template, each with a short script |
 | `fixes/` | the six fixes as small patches |
 | `evidence/` | every log behind the numbers above; `claims.json` recomputes each quoted number from them |
-| `evidence/m1/` | the agent dose experiment: its pre-registration, the scored dose tables and, once run, every transcript |
-| `evidence/m2/` | the language-model judge: run 1 (our token-limit mistake) and run 2, every prompt and answer |
+| `evidence/m1/` | the agent dose experiment: its pre-registration, the scored dose tables, every transcript, and in `models/` the exploratory repeat with Opus and Haiku |
+| `evidence/m2/` | the language-model judge: run 1 (our token-limit mistake), run 2, and in `models/` Sonnet and Opus; every prompt and answer |
 | `evidence/valency/` | the Valency search behind each law, and the referee's live MCP Bond check with every request id |
 | `docs/` | the two-page summary, the physics defence sheet, the figures, the video script, and `court/`, the Referee Court page |
 | `notebooks/` | a Colab notebook that repeats the audit |

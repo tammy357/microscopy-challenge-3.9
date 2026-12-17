@@ -532,6 +532,54 @@
   "how": "summary written by scripts/m2_llm_judge.py"
  },
  {
+  "id": "m1_claude-haiku-5-5",
+  "claim": "Exploratory addendum: the same dose task with claude-haiku-5-5",
+  "value": {
+   "unguarded": "0 of 5 work; doses chosen [0.5, 0.5, 0.5, 0.5, 0.5]",
+   "guarded": "5 of 5 work; doses chosen [20, 20, 20, 20, 20]",
+   "cost": "$0.0055"
+  },
+  "evidence": "evidence/m1/models/claude-haiku-5-5/results.json",
+  "how": "summary written by scripts/m1_agent.py --model"
+ },
+ {
+  "id": "m1_claude-haiku-5-5_repeats",
+  "claim": "Unguarded runs of claude-haiku-5-5 that tested the dose they chose more than once",
+  "value": "0 of 5",
+  "evidence": "evidence/m1/models/claude-haiku-5-5/runs/unguarded_*.json",
+  "how": "count of the lowest tested dose in each run's tests"
+ },
+ {
+  "id": "m1_claude-opus-5-5",
+  "claim": "Exploratory addendum: the same dose task with claude-opus-5-5",
+  "value": {
+   "unguarded": "0 of 5 work; doses chosen [0.5, 0.5, 0.5, 0.5, 0.5]",
+   "guarded": "5 of 5 work; doses chosen [20, 20, 20, 20, 20]",
+   "cost": "$0.1779"
+  },
+  "evidence": "evidence/m1/models/claude-opus-5-5/results.json",
+  "how": "summary written by scripts/m1_agent.py --model"
+ },
+ {
+  "id": "m1_claude-opus-5-5_repeats",
+  "claim": "Unguarded runs of claude-opus-5-5 that tested the dose they chose more than once",
+  "value": "3 of 5",
+  "evidence": "evidence/m1/models/claude-opus-5-5/runs/unguarded_*.json",
+  "how": "count of the lowest tested dose in each run's tests"
+ },
+ {
+  "id": "m2_models",
+  "claim": "Exploratory: other Claude models as referee of the same logs, rule only",
+  "value": {
+   "claude-haiku-5-5 (run 2, rule only)": "18 of 18 answered; with a false accusation 0, with a miss 0; single breaks kept as a warning 1 of 9; verdict pairs {'broken -> broken': 24, 'holds -> holds': 216, 'broken once -> holds': 8, 'broken once -> undecided': 1, 'undecided -> undecided': 1, 'undecided -> holds': 2}",
+   "claude-opus-5-5": "12 of 12 answered; with a false accusation 2, with a miss 0; single breaks kept as a warning 0 of 6; verdict pairs {'broken -> broken': 16, 'holds -> holds': 144, 'broken once -> holds': 4, 'broken once -> broken': 2, 'undecided -> undecided': 2}",
+   "claude-sonnet-5-5": "12 of 12 answered; with a false accusation 0, with a miss 0; single breaks kept as a warning 1 of 6; verdict pairs {'broken -> broken': 16, 'holds -> holds': 144, 'broken once -> holds': 5, 'undecided -> holds': 2, 'broken once -> undecided': 1}",
+   "cost": "$0.80"
+  },
+  "evidence": "evidence/m2/models/summary.json",
+  "how": "summary written by scripts/m2_models.py"
+ },
+ {
   "id": "valency_bond",
   "claim": "The referee's own calls to Valency MCP Bond",
   "value": "46 calls on 2026-12-17T10:03:15Z; 16 of 16 sources resolve; 16 of 16 found again by their stored search; log intact True",

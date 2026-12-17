@@ -41,8 +41,8 @@ which works. You can take its seat here.
 
 **[How good is the referee? tab]**
 
-Over twenty repeat audits, six laws break every time, and the repaired twin is never accused. A language model given the same numbers
-agreed on every confirmed break, but quietly dropped the single-experiment warnings.
+Over twenty repeat audits, six laws break every time, and the repaired twin is never accused. Three Claude models given the same numbers
+agreed on every confirmed break, but not one of them ever said "broken once", the warning the rule asks for. The code always does.
 
 **[Back to the header]**
 
