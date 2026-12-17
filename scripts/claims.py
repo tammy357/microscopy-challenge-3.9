@@ -91,6 +91,15 @@ def main():
     add("damage_modes_zero", "Atoms lost in diffraction, CBED, EDS, EELS and Ronchigram mode at 200 kV",
         "0 of 2495 in each of five runs (TEM lost 193 to 239, STEM 182 to 233)", "findings/03-damage-stops.md",
         "reproduction run five times")
+    hits = []
+    for f in sorted(glob.glob(str(EV / "**" / "*.jsonl"), recursive=True)):
+        for line in open(f):
+            r = json.loads(line)
+            if r.get("kind") == "result" and r.get("law") == "damage_any_mode" and r.get("settings", {}).get("mode") == "oah":
+                hits.append((str(Path(f).relative_to(ROOT)), r["measured"], r["settings"]))
+    add("damage_holography", "Graphene atoms lost in off-axis holography mode",
+        "; ".join(f"{m} at {s.get('kV')} kV, {s.get('dose')} e/A2" for _, m, s in hits) or "not measured",
+        ", ".join(sorted({f for f, _, _ in hits})), "every logged holography experiment of the damage law")
     # finding 4, probe blur
     for s in (dict(kV=80, convergence_mrad=30, Cc_mm=3, dE_eV=1.5), dict(kV=200, convergence_mrad=30, Cc_mm=5, dE_eV=2)):
         r = pick("probe_blur", **s)

@@ -19,8 +19,8 @@ We repeated the whole audit 20 times on each twin, because damage and X-ray coun
 (`evidence/repeats/`). Six of the seven break in every run. The seventh, damage from 200 to 300 kV, is confirmed in 12 of 20 runs, broken by only one of its
 two experiments in 7 and undecided in 1. All 40 of its experiments measure a rise of 2.4 to 2.9 times against the 1.13 expected, but
 the allowed range reaches twice the expected value, so counting noise decides how many audits confirm it. The repaired twin is never
-accused: 279 of its 280 verdicts hold and one is "undecided". Every number in this README is recomputed from the logs by
-[`scripts/claims.py`](scripts/claims.py) into [`evidence/claims.json`](evidence/claims.json).
+accused: 279 of its 280 verdicts hold and one is "undecided". The numbers in this section and the next are recomputed from the logs
+by [`scripts/claims.py`](scripts/claims.py) into [`evidence/claims.json`](evidence/claims.json); the others name their log.
 
 ![Every experiment on both twins against the allowed range](docs/verdicts.png)
 

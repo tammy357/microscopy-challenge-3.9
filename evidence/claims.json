@@ -98,6 +98,13 @@
   "how": "reproduction run five times"
  },
  {
+  "id": "damage_holography",
+  "claim": "Graphene atoms lost in off-axis holography mode",
+  "value": "oah: 0.0 % of graphene atoms lost at 200 kV, 10000 e/A2",
+  "evidence": "evidence/agent_session_original.jsonl",
+  "how": "every logged holography experiment of the damage law"
+ },
+ {
   "id": "probe_80kV",
   "claim": "Fall in lattice contrast of STEM dark-field images at 80 kV (Cc 3 mm, spread 1.5 eV), %",
   "value": "0.0 %; wave optics expects 79 % (Cc 3 mm, energy spread 1.5 eV)",
