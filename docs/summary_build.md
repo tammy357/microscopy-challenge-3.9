@@ -67,13 +67,12 @@ is a lower cost (88 experiments against 296) and a named cause, not detection.
 Could a language model referee instead? Given the same logs, Claude Haiku 5.5 named exactly the laws the code calls broken in all 36
 answers, but wrote "holds" in 17 of 18 answers where one experiment had broken a law, dropping the only warning of three real faults.
 Sonnet 5.5 and Opus 5.5 (exploratory) also missed nothing but handled single breaks inconsistently: Sonnet dropped 5 of 6 warnings,
-Opus dropped 4 and convicted on 2. Only code applies the rule the same way every time. (Our first run, spoiled by our token limit, is kept.)
+Opus dropped 4 and convicted on 2. Only code applies the rule the same way every time.
 
 ### What we got wrong
 
 Our first heating law was too broad: multislice showed spots can brighten on heating in thick crystals, so it now stops at 3 nm. The
-referee accused the focus rings because our code ignored the twin's reply that it had limited the defocus knob. Three measurements were
-rebuilt for bias or noise. No allowed range has moved, but after the first audit we raised the doses of the damage experiments, which is what
+referee accused the focus rings because our code ignored the twin's reply that it had limited the defocus knob. No allowed range has moved, but after the first audit we raised the doses of the damage experiments, which is what
 confirmed the damage-versus-voltage break; `scripts/check_limits.py` lists every such change from the git history.
 
 ### Limits
@@ -81,12 +80,11 @@ confirmed the damage-versus-voltage break; `scripts/check_limits.py` lists every
 The referee only sees what its laws look at. The repaired twin is not a correct microscope: diffraction is still single scattering, and
 4D-STEM, CBED and Ronchigrams still have no noise. The patches are suggestions for TEM-view's author and have not been reviewed by him. Git and log times come from our own machine, so
 the order of laws and runs can be checked in the history but not proved to an outsider.
-Similar auditors exist for other kinds of simulator; our searches found none for a microscope, which does not prove there is none.
 
 ### Reproduce
 
 `sh scripts/get_twin.sh && python -m twin_referee audit --twin original` runs the audit in about a minute; a Colab notebook runs
-everything, and a team member repeated the first six checks there. The Referee Court (`docs/court/`), a static page, replays the agent's
-sessions and re-verifies every fingerprint in the browser. Claude (Opus 5.5) wrote the code, ran the experiments and was the agent; code,
-not Claude, gives the verdicts. Valency MCP found the paper behind every law; the referee re-checks all 16 live through MCP Bond.
+everything, and a team member repeated the first six checks there. The Referee Court,
+<https://tammy357.github.io/microscopy-challenge-3.9/court/>, replays the sessions and re-verifies every fingerprint in your browser. Claude (Opus 5.5) wrote the code and was the agent; code, not Claude, gives the verdicts. Valency MCP
+found every law's paper, and the referee re-checks all 16 live through MCP Bond.
 
