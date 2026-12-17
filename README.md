@@ -22,6 +22,11 @@ recorded results only, so it needs no server, no simulator and no API key. To op
 [`docs/court/index.html`](docs/court/index.html) from a clone; [`scripts/export_court.py`](scripts/export_court.py) rebuilds its data from
 the logs.
 
+**Companion entry for challenge 3.7: [calibrate, then cross-examine](https://github.com/tammy357/microscopy-challenge-3.7).** It recovers
+the hidden instrument profile of the 3.7 mystery data with TEM-view itself, proves that two of its eleven parameters cannot be told
+apart, and uses this audit's repaired twin to show which calibrated values a real microscope would get wrong. The court page has a tab
+for it.
+
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tammy357/microscopy-challenge-3.9/blob/main/notebooks/twin_referee.ipynb)
 
 ## What we found
