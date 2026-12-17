@@ -33,5 +33,6 @@ Built by one person with Claude (Anthropic, Opus 5.5) as an AI assistant. Claude
 under my direction. I chose the challenge, set the goals and the rules, checked the results, and repeated the first six checks
 independently in Colab. The verdicts come from code, not from Claude. Through the Claude API, Claude Sonnet 5.5 was the agent in the pre-registered dose test,
 Opus 5.5 and Haiku 5.5 repeated it (exploratory), and Haiku, Sonnet and Opus were tested as referees against the code, every call with a
-hard spending cap and a ledger. Valency MCP found the paper behind every law, and the referee's own code checks every source live through
-MCP Bond.
+hard spending cap and a ledger. On the court page, Claude Haiku 5.5 answers visitors' questions from the page's own record, through a
+small server that keeps the API key off the page, and the page's own code checks every number in each answer against the entry it cites.
+Valency MCP found the paper behind every law, and the referee's own code checks every source live through MCP Bond.

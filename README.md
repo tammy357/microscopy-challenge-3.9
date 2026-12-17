@@ -19,13 +19,15 @@ check the source behind every limit.
 
 **See it in your browser: [the Referee Court](https://tammy357.github.io/microscopy-challenge-3.9/court/).** It replays the agent's
 recorded sessions next to the referee's verdicts, recomputes every fingerprint of the record in your own browser (and shows what
-happens when one number is changed), opens the sealed answers, and lets you take the agent's seat in the dose test below. Its
-"Ask the record" box takes a question in plain words ("why can't Cc and dE be recovered?", "Thon rings", "how good is the referee?")
-and finds the law, recorded number, planted fault, session or calibration value that answers it, with a link to the evidence. It
-searches what the page holds and writes no new answers, so it cannot say anything the record does not. It holds
-recorded results only, so it needs no server, no simulator and no API key. To open it without the web, open
-[`docs/court/index.html`](docs/court/index.html) from a clone; [`scripts/export_court.py`](scripts/export_court.py) rebuilds its data from
-the logs.
+happens when one number is changed), opens the sealed answers, and lets you take the agent's seat in the dose test below. Its ask
+box searches the record as you type ("Thon rings", "how good is the referee?") and links each law, recorded number, planted fault,
+session or calibration value to its evidence. Press Enter and Claude (Haiku 5.5) answers in plain words from the same record, citing
+the entries it used. Then the referee idea is turned on Claude itself: plain code in your browser checks every number in the answer
+against the entry its sentence cites and marks any number the record does not hold ([how](proxy/README.md)). The API key stays on a
+small server in [`proxy/`](proxy/); if that server is off, the box searches instead. The page itself holds recorded results only, so
+it needs no simulator. To open it without the web, open [`docs/court/index.html`](docs/court/index.html) from a clone;
+[`scripts/export_court.py`](scripts/export_court.py) rebuilds its data from the logs and [`scripts/make_record.py`](scripts/make_record.py)
+the record Claude answers from.
 
 **Companion entry for challenge 3.7: [calibrate, then cross-examine](https://github.com/tammy357/microscopy-challenge-3.7).** It recovers
 the hidden instrument profile of the 3.7 mystery data with TEM-view itself, proves that two of its eleven parameters cannot be told
@@ -253,6 +255,8 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 - **Claude** (Anthropic, Opus 5.5), in a Claude chat, wrote most of the code and text, ran the experiments, and was the agent in the sealed rounds. The
   verdicts come from code and not from Claude. The team set the goal, approved the choice of challenge, and repeated the first six checks independently on
   Google Colab ([notebook](evidence/independent_run_colab.ipynb)).
+- **Claude Haiku 5.5** answers questions on the court page, from the page's own record only, through the small server in
+  [`proxy/`](proxy/); [`docs/court/referee.js`](docs/court/referee.js), plain code, checks every number in its answers.
 - **Valency MCP** found the paper behind every law. The search that found each one is stored next to the law in
   [`laws.py`](twin_referee/laws.py), and the agent can ask for it with the `why` tool. We ran all 14 searches again on 17 December and kept
   each request id: every cited paper is in the top five of its own search ([`evidence/valency/provenance.json`](evidence/valency/provenance.json)).
@@ -269,7 +273,9 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
   the pre-registered test above, Claude Sonnet 5.5 chose a dose that fails every time on all five runs with the twin as supplied, and a
   working dose on all five once it could read the referee's report. Claude Opus 5.5 and Claude Haiku 5.5 did the same in an
   exploratory repeat. Haiku, Sonnet and Opus are the language-model judges we compare with the code. Both scripts take `--model` and a
-  hard spending cap, and `scripts/m2_models.py` also takes other vendors' models.
+  hard spending cap, and `scripts/m2_models.py` also takes other vendors' models. On the court page, Claude Haiku 5.5 answers
+  visitors' questions from the page's own record, and the page's code checks each number it gives against the entry it cites: the
+  same split as the audit, where the model talks and plain code checks.
 - **Valency.** The referee's own code calls Valency MCP Bond ([`twin_referee/valency.py`](twin_referee/valency.py)).
   `python -m twin_referee literature` checks that every cited paper still resolves, that the search stored beside its law still finds
   it, and which papers treat the same physics, and seals each call's request id in a hash-chained log. The agent's `why()` tool asks
@@ -299,6 +305,7 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 | `evidence/m2/` | the language-model judge: run 1 (our token-limit mistake), run 2, and in `models/` Sonnet and Opus; every prompt and answer |
 | `evidence/valency/` | the Valency search behind each law, and the referee's live MCP Bond check with every request id |
 | `docs/` | the two-page summary, the physics defence sheet, the figures, the video script, and `court/`, the Referee Court page |
+| `proxy/` | the small server that lets the court page ask Claude about its record while the API key stays off the page, with its tests |
 | `notebooks/` | a Colab notebook that repeats the audit |
 | `scripts/` | fetching the twin, reproductions, figures, reference calculations, the API experiments (each with a hard spending cap) |
 

@@ -1,7 +1,7 @@
 # Two-minute video
 
 Shot list in brackets. Everything on screen is the Referee Court page (`docs/court/index.html`, or the GitHub Pages link once the
-repository is public), recorded as a screen capture. About 290 spoken words, two minutes at a calm pace.
+repository is public), recorded as a screen capture. About 320 spoken words, two minutes at a steady pace.
 
 Before recording: open the page, choose "Sealed round 1", and have the "Your turn" tab reset.
 
@@ -44,8 +44,12 @@ which works. You can take its seat here.
 Over twenty repeat audits, six laws break every time, and the repaired twin is never accused. Three Claude models given the same numbers
 agreed on every confirmed break, but not one of them ever said "broken once", the warning the rule asks for. The code always does.
 
-**[Back to the header: type "why can't Cc and dE be recovered?" into Ask the record, then press Enter]**
+**[Back to the header: type "why can't Cc and dE be recovered?" and press Enter. Hover a green number, then click a source chip]**
 
-You can also ask the record a question in plain words. It answers only with what the record holds, and shows you where.
+You can also ask Claude. It answers only from this record, citing it, and code in your browser checks every number against the
+entry it cites.
+
+(If the Claude server is not switched on, the box searches instead. Then say: "You can also ask the record a question in plain
+words. It answers only with what the record holds, and shows you where.")
 
 The agent proposes. The code decides. And anyone can verify.

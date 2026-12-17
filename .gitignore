@@ -3,3 +3,7 @@ build/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Vercel CLI state, if the proxy is deployed from this machine
+proxy/.vercel/
+proxy/node_modules/

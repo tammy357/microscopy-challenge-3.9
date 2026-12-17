@@ -29,6 +29,7 @@
       <span class="askkey" aria-hidden="true">/</span>
       <div id="askResults" class="askres" hidden></div>
     </div>
+    <div id="askPanel" class="askpanel" hidden aria-live="polite"></div>
   </div>
   <div id="facts" class="facts"></div>
   <nav class="tabs" role="tablist">
@@ -146,13 +147,16 @@
 
 <footer>
   <p>Twin Referee, entry for challenge 3.9 (TEM-view Physics Audit) of the Machine Learning for Microscopy Hackathon 3.
-  This page holds recorded results only: no simulator code and no API key. Every verdict and fingerprint comes from the logs in the
-  <a id="repoLink" href="#">repository</a>. TEM-view is the work of Roberto dos Reis and stays under its own licence.</p>
+  This page holds recorded results only: no simulator code and no API key. Questions to Claude go through a small server that holds
+  the key and receives only the question. Every verdict and fingerprint comes from the logs in the <a id="repoLink" href="#">repository</a>. TEM-view is the work of Roberto dos Reis and stays under its own licence.</p>
 </footer>
 <script src="data.js"></script>
 <script src="calib-data.js"></script>
 <script src="calib.js"></script>
 <script src="court.js"></script>
+<script src="config.js"></script>
+<script src="record.js"></script>
+<script src="referee.js"></script>
 <script src="ask.js"></script>
 </body>
 </html>

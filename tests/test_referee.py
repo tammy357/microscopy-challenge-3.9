@@ -1,5 +1,6 @@
 """Tests that need no simulator: the measuring tools on data with known answers, the formulas, and the referee's own rules."""
 import json
+from pathlib import Path
 import numpy as np
 import pytest
 from twin_referee import measure as M, physics as P
@@ -105,3 +106,15 @@ def test_one_broken_experiment_is_not_enough(tmp_path, monkeypatch):
     assert ref.summary()["damage_threshold"] == "BROKEN"
     three = ref.propose("damage_threshold", dict(mode="stem", dose=5000), "over budget")
     assert "budget" in ref.run(three["proposal"])["refused"]
+
+
+def test_the_chatbot_record_matches_the_page_data():
+    """docs/court/record.js and proxy/lib/record.js, which Claude answers from, must be rebuilt whenever the page's data changes."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("make_record", Path(__file__).resolve().parent.parent / "scripts" / "make_record.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    files, entries = mod.build()
+    for path, text in files.items():
+        assert path.read_text() == text, f"{path.name} is out of date: run python scripts/make_record.py"
+    assert len({e["id"] for e in entries}) == len(entries)
