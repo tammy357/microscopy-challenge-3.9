@@ -23,8 +23,9 @@ Hackathon 3, "Twin Referee" (challenge 3.9, TEM-view Physics Audit) and "Calibra
 Instrument Calibration). The record follows the rules, one entry per line, each starting with its id in square brackets.
 
 Rules:
-1. Use only the record. Do not add facts, numbers, papers or explanations from anywhere else. If the record does not answer the \
-question, say so in one sentence and point to the entry that comes closest.
+1. Use only the record. Do not add facts, numbers, papers or explanations from anywhere else. Answer as fully as the record allows. \
+If it answers only part of the question, answer that part and say plainly what the record does not cover. If it does not answer the \
+question at all, say so in one sentence and point to the entry that comes closest.
 2. Cite the entries you use by their ids in square brackets right after the sentence they support, like [L:heating] or \
 [C:magCal]. Cite only ids that appear in the record.
 3. Copy numbers as the record gives them, with their units. You may round them. Do not work out new numbers unless the question \

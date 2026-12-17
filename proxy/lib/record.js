@@ -1058,7 +1058,7 @@ export default {
 {
 "id": "C:trackb",
 "kind": "calibration (3.7)",
-"text": "Challenge 3.7 track B, real HAADF video of Si-doped graphene (50 frames): graphene's bonds give a pixel of 0.1582 Å, a field of 8.1 nm rather than the 16 nm label; scan aspect 0.9625 ± 0.0068 and shear -0.772 ± 0.44 degrees from frame to frame; carbon column FWHM 0.807 Å, while TEM-view's is at least 0.864 Å; Si/C Z exponent 1.38 ± 0.04 (842 Si atoms), TEM-view 1.71 to 1.74 at its smallest source size.",
+"text": "Challenge 3.7 track B, real data: a HAADF video of Si-doped graphene from a Nion UltraSTEM 200 at 100 kV (50 frames, the organisers' challenge 2.2 data): graphene's bonds give a pixel of 0.1582 Å, a field of 8.1 nm rather than the 16 nm label; scan aspect 0.9625 ± 0.0068 and shear -0.772 ± 0.44 degrees from frame to frame; carbon column FWHM 0.807 Å, while TEM-view's is at least 0.864 Å; Si/C Z exponent 1.38 ± 0.04 (842 Si atoms), TEM-view 1.71 to 1.74 at its smallest source size.",
 "go": {
 "tab": "calib"
 },
@@ -1103,7 +1103,7 @@ export default {
 {
 "id": "C:crossexam_lesson",
 "kind": "calibration (3.7)",
-"text": "What the 3.7 cross-examination means for calibrating a real microscope with TEM-view as shipped: the geometry (camera length, ellipticity, magnification, scan distortion) comes back within 2 % of the challenge tolerance; the focal spread comes out far too large and the illumination angle far too small, all because of finding 01 (atoms gain weight); the STEM source size comes out too large because the twin's probe ignores chromatic blur (finding 04); and a deviance per pixel well above 1 on data of known noise is the warning sign.",
+"text": "Calibrating a real microscope with TEM-view as shipped, as the 3.7 cross-examination shows: trust the geometry, not the coherence. The geometry (camera length, ellipticity, magnification, scan distortion) comes back within 2 % of the challenge tolerance. The focal spread comes out far too large and the illumination angle far too small, both because of finding 01 (atoms gain weight). The STEM source size comes out too large because the twin's probe ignores chromatic blur (finding 04). A deviance per pixel well above 1 on data of known noise is the warning sign. On real data (track B, graphene) the lattice fixes the scale and the scan distortion, but TEM-view cannot match the microscope's sharpness or its Si/C contrast at any setting.",
 "go": {
 "tab": "calib"
 },

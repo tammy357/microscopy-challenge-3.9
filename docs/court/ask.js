@@ -265,7 +265,7 @@
 
   // Questions a microscopist might start with, shown until the first one is asked.
   const TRY = ["Which laws does TEM-view break, and why?", "What would an autofocus agent learn wrong from this twin?",
-    "Can I calibrate a real microscope with TEM-view?", "Why can't Cc and dE be recovered?"];
+    "What would a calibration with TEM-view get wrong on a real microscope?", "Why can't Cc and dE be recovered?"];
   const tryRow = $("#askTry");
   if (AI && tryRow) {
     tryRow.innerHTML = `<span class="rlabel">Try</span>` + TRY.map((q, i) => `<button class="tryq" data-i="${i}">${esc(q)}</button>`).join("");

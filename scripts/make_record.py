@@ -126,7 +126,8 @@ def build():
         f"totals {[r['total'] for r in syn]}; the nine identifiable parameters average {mean9(syn):.1f}"
         + (f" ({mean9(syn1):.1f} with the first version, before the cache trap was found)" if syn1 else "") + ".", dict(tab="calib"))
     tb = K["trackb"]
-    add("C:trackb", "calibration (3.7)", f"Challenge 3.7 track B, real HAADF video of Si-doped graphene ({tb['frames']} frames): graphene's bonds give a pixel of "
+    add("C:trackb", "calibration (3.7)", f"Challenge 3.7 track B, real data: a HAADF video of Si-doped graphene from a Nion UltraSTEM 200 at 100 kV "
+        f"({tb['frames']} frames, the organisers' challenge 2.2 data): graphene's bonds give a pixel of "
         f"{g(tb['pixel_A'], 4)} Å, a field of {g(tb['field_nm'], 3)} nm rather than the 16 nm label; scan aspect {g(tb['scanAspect']['mean'], 4)} ± "
         f"{g(tb['scanAspect']['sd'], 2)} and shear {g(tb['scanShear']['mean'], 3)} ± {g(tb['scanShear']['sd'], 2)} degrees from frame to frame; "
         f"carbon column FWHM {g(tb['fwhm_real'], 3)} Å, while TEM-view's is at least {g(min(tb['fwhm_twin'].values()), 3)} Å; Si/C Z exponent "
@@ -142,11 +143,13 @@ def build():
 
     ids = [e["id"] for e in E]
     assert len(ids) == len(set(ids)), "duplicate ids in the record"
-    add("C:crossexam_lesson", "calibration (3.7)", "What the 3.7 cross-examination means for calibrating a real microscope with TEM-view as shipped: the "
-        "geometry (camera length, ellipticity, magnification, scan distortion) comes back within 2 % of the challenge tolerance; the focal "
-        "spread comes out far too large and the illumination angle far too small, all because of finding 01 (atoms gain weight); the STEM "
-        "source size comes out too large because the twin's probe ignores chromatic blur (finding 04); and a deviance per pixel well above 1 "
-        "on data of known noise is the warning sign.", dict(tab="calib"), f"{REPO37}#cross-examination-what-a-calibration-with-this-twin-gets-wrong-track-b-by-simulation")
+    add("C:crossexam_lesson", "calibration (3.7)", "Calibrating a real microscope with TEM-view as shipped, as the 3.7 cross-examination shows: "
+        "trust the geometry, not the coherence. The geometry (camera length, ellipticity, magnification, scan distortion) comes back within "
+        "2 % of the challenge tolerance. The focal spread comes out far too large and the illumination angle far too small, both because of "
+        "finding 01 (atoms gain weight). The STEM source size comes out too large because the twin's probe ignores chromatic blur (finding "
+        "04). A deviance per pixel well above 1 on data of known noise is the warning sign. On real data (track B, graphene) the lattice "
+        "fixes the scale and the scan distortion, but TEM-view cannot match the microscope's sharpness or its Si/C contrast at any setting.",
+        dict(tab="calib"), f"{REPO37}#cross-examination-what-a-calibration-with-this-twin-gets-wrong-track-b-by-simulation")
 
     out = dict(entries=E)
     head = "/* Built by scripts/make_record.py from data.js and calib-data.js. Do not edit by hand. */\n"
