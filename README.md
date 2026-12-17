@@ -24,8 +24,9 @@ the logs.
 
 **Companion entry for challenge 3.7: [calibrate, then cross-examine](https://github.com/tammy357/microscopy-challenge-3.7).** It recovers
 the hidden instrument profile of the 3.7 mystery data with TEM-view itself, proves that two of its eleven parameters cannot be told
-apart, and uses this audit's repaired twin to show which calibrated values a real microscope would get wrong. The court page has a tab
-for it.
+apart, and uses this audit's repaired twin to show which calibrated values a real microscope would get wrong. On the way it found one
+more problem with TEM-view, outside the physics this audit covers: in one session, an image can depend on what was simulated before,
+because the cache of projected potentials rounds the pixel size (issue 4 in that repository's drafts). The court page has a tab for it.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tammy357/microscopy-challenge-3.9/blob/main/notebooks/twin_referee.ipynb)
 

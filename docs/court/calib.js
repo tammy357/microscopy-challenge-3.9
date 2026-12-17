@@ -6,7 +6,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const f = (x, d = 4) => (x == null ? "–" : Number(x).toFixed(d));
   const FROM = { CsUnc: "TEM focal series", Cc: "not identifiable: chosen on the curve", dE: "not identifiable: chosen on the curve", convTEM: "TEM focal series",
-    magCal: "HAADF-STEM", camLCal: "gold diffraction", ellip: "gold diffraction", ellipAng: "gold diffraction", sourceSize: "HAADF-STEM",
+    magCal: "TEM focal series and HAADF-STEM", camLCal: "gold diffraction", ellip: "gold diffraction", ellipAng: "gold diffraction", sourceSize: "HAADF-STEM",
     scanAspect: "HAADF-STEM", scanShear: "HAADF-STEM" };
   const UNIT = { CsUnc: "mm", Cc: "mm", dE: "eV", convTEM: "mrad", ellipAng: "°", sourceSize: "Å", scanShear: "°" };
 
@@ -30,6 +30,24 @@
     return s + `</svg>`;
   }
 
+
+  function cacheSVG(C) {
+    const w = 520, h = 200, pad = 44, x = C.offsets.map((v) => v * 1e4), lo = Math.min(...C.fresh_process, ...C.one_process);
+    const a = C.one_process.map((v) => v - lo), b = C.fresh_process.map((v) => v - lo), top = Math.max(...a, ...b);
+    const X = (v) => pad + ((v - x[0]) / (x[x.length - 1] - x[0])) * (w - pad - 12), Y = (v) => h - 30 - (v / top) * (h - 50);
+    let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:620px" role="img" aria-label="deviance against magnification, one process and fresh processes">`;
+    for (const v of [-3, -2, -1, 0, 1, 2, 3]) s += `<text x="${X(v)}" y="${h - 14}" font-size="10" text-anchor="middle" fill="#667085">${v}</text>`;
+    s += `<text x="${(w + pad) / 2}" y="${h - 1}" font-size="10" text-anchor="middle" fill="#667085">magCal minus its true value (× 10⁻⁴)</text>`;
+    s += `<line x1="${X(0)}" x2="${X(0)}" y1="${Y(top)}" y2="${Y(0)}" stroke="#98a2b3" stroke-dasharray="2 3"/>`;
+    s += `<path d="${b.map((v, j) => `${j ? "L" : "M"}${X(x[j]).toFixed(1)},${Y(v).toFixed(1)}`).join("")}" fill="none" stroke="#1d2433" stroke-width="1.8"/>`;
+    let st = "";
+    a.forEach((v, j) => { st += `${j ? "L" : "M"}${X(x[j]).toFixed(1)},${Y(v).toFixed(1)}`; if (j < a.length - 1) st += `L${X(x[j + 1]).toFixed(1)},${Y(v).toFixed(1)}`; });
+    s += `<path d="${st}" fill="none" stroke="#b42318" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+    s += `<text x="${(w + pad) / 2}" y="14" font-size="10" text-anchor="middle" fill="#1d2433">solid: a fresh TEM-view process for every value</text>`;
+    s += `<text x="${(w + pad) / 2}" y="28" font-size="10" text-anchor="middle" fill="#b42318">dashed: one long-lived process, sweeping upwards</text>`;
+    return s + `</svg>`;
+  }
+
   window.renderCalib = function (el, D) {
     const tol = D.tolerances;
     const rows = Object.keys(D.profile).map((k) => {
@@ -39,7 +57,9 @@
     const syn = D.synthetic, n = syn.length;
     const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : null; };
     const ident = Object.keys(D.profile).filter((k) => k !== "Cc" && k !== "dE");
-    const synRow = n ? `<p>On ${n} synthetic mystery instruments with known answers, scored by the organisers' <code>score_profile.py</code>: total ${syn.map((s) => s.total.toFixed(1)).join(", ")} (median ${med(syn.map((s) => s.total)).toFixed(1)}). The nine identifiable parameters score a median of ${med(syn.flatMap((s) => ident.map((k) => s.per[k]))).toFixed(1)}; Cc and dE, which no method can separate, ${med(syn.flatMap((s) => [s.per.Cc, s.per.dE])).toFixed(1)}.</p>` : "";
+    const v1 = D.synthetic_v1 || [];
+    const identMed = (a) => med(a.flatMap((x) => ident.map((k) => x.per[k])));
+    const synRow = n ? `<p>On ${n} synthetic mystery instruments with known answers, scored by the organisers' <code>score_profile.py</code>: total ${syn.map((x) => x.total.toFixed(1)).join(", ")} (median ${med(syn.map((x) => x.total)).toFixed(1)}). The nine identifiable parameters score a median of ${identMed(syn).toFixed(1)}${v1.length ? ` (${identMed(v1).toFixed(1)} for the same instruments before we found the cache trap below)` : ""}; Cc and dE, which no method can separate, ${med(syn.flatMap((x) => [x.per.Cc, x.per.dE])).toFixed(1)}.</p>` : "";
     const cxAll = D.crossexam.crossexam;
     const cxRows = cxAll ? Object.entries(cxAll.rows).filter(([k]) => !["Cc", "dE"].includes(k)).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${f(v.truth)}</td><td>${f(v.fitted)}</td><td>${(v.shift >= 0 ? "+" : "") + f(v.shift)}</td><td>${tol[k] ? (Math.abs(v.shift) / tol[k]).toFixed(2) : "–"}</td></tr>`).join("") : "";
     const abl = Object.entries(D.crossexam).filter(([k]) => k !== "crossexam").map(([k, v]) => {
@@ -73,7 +93,22 @@
       acquisitions with the profile above; the same code then calibrated them with TEM-view as shipped.</p>
       <div class="cards2"><div><table><tr><th>Parameter</th><th>True</th><th>Calibrated</th><th>Shift</th><th>Shift / tolerance</th></tr>${cxRows}
       <tr><td>deviance per pixel, TEM / STEM</td><td colspan="4">${cxAll ? f(cxAll.deviance_per_px.tem, 2) + " / " + f(cxAll.deviance_per_px.stem, 2) : ""}: the twin can no longer reproduce the data</td></tr></table></div>
-      <div>${abl ? `<table><tr><th>Reality: one fix at a time</th><th>Focal spread</th><th>convTEM</th><th>Source size</th><th>Deviance TEM / STEM</th></tr>${abl}</table><p class="muted">True values: focal spread ${f(D.focal_spread, 1)} Å, convTEM ${f(D.profile.convTEM, 3)} mrad, source size ${f(D.profile.sourceSize, 3)} Å.</p>` : ""}</div></div>`;
+      <div>${abl ? `<table><tr><th>Reality: one fix at a time</th><th>Focal spread</th><th>convTEM</th><th>Source size</th><th>Deviance TEM / STEM</th></tr>${abl}</table><p class="muted">True values: focal spread ${f(cxAll.rows.focal_spread_A.truth, 1)} Å, convTEM ${f(cxAll.rows.convTEM.truth, 3)} mrad, source size ${f(cxAll.rows.sourceSize.truth, 3)} Å.</p>` : ""}</div></div>
+      ${D.cache ? `<h2>A trap in the twin: the image depends on what you simulated before</h2>
+      <div class="cards2"><div><p>TEM-view caches each projected potential under a key that rounds the pixel size to 10⁻⁴ Å. In one long-lived
+      session, an image at a new magnification can reuse the potential built for an earlier, slightly different one, so the same settings
+      give different images depending on history. A calibration moves the magnification by exactly such tiny steps, so a local optimiser
+      stops on a step edge. The plot is the same five TEM images of a synthetic instrument with a known answer, compared with its data at
+      each magnification: in one process (dashed) the misfit jumps and freezes; with a fresh process for every value (solid) it is smooth,
+      with its minimum at the true value. Our final pipeline starts a fresh process whenever the magnification changes.</p></div>
+      <div>${cacheSVG(D.cache)}</div></div>` : ""}
+      ${D.trackb ? `<h2>Track B on real data: the organisers' own graphene video</h2>
+      <p>${esc(D.trackb.source)}. ${D.trackb.frames} frames; graphene's 1.42 Å bonds are the ruler.</p>
+      <table><tr><th>Measured</th><th>Real microscope</th><th>TEM-view</th></tr>
+      <tr><td>Field of view</td><td>${f(D.trackb.field_nm, 1)} nm (pixel ${f(D.trackb.pixel_A, 4)} Å), not the 16 nm the frames are labelled with</td><td>–</td></tr>
+      <tr><td>Scan aspect, shear (frame to frame, ${D.trackb.frames_used} frames)</td><td>${f(D.trackb.scanAspect.mean, 4)} ± ${f(D.trackb.scanAspect.sd, 4)}, ${f(D.trackb.scanShear.mean, 2)} ± ${f(D.trackb.scanShear.sd, 2)}°</td><td>one value of each per profile</td></tr>
+      <tr><td>Carbon column width (FWHM)</td><td>${f(D.trackb.fwhm_real, 3)} ± ${f(D.trackb.fwhm_real_sd, 3)} Å</td><td>at least ${f(Math.min(...Object.values(D.trackb.fwhm_twin)), 3)} Å at any source size</td></tr>
+      <tr><td>Si/C Z exponent (${D.trackb.n_si} Si atoms)</td><td>${f(D.trackb.z_real.mean, 2)} ± ${f(D.trackb.z_real.sd, 2)}</td><td>${f(Math.min(...D.trackb.z_twin_smallest_source), 2)} to ${f(Math.max(...D.trackb.z_twin_smallest_source), 2)} at the smallest source size, up to ${f(D.trackb.z_twin[1], 2)} at larger ones</td></tr></table>` : ""}`;
     const slide = el.querySelector("#ridgeSlide");
     let best = 0;
     D.ridge.forEach((r, j) => { if (Math.abs(r.dE - D.profile.dE) < Math.abs(D.ridge[best].dE - D.profile.dE)) best = j; });
