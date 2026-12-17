@@ -3,6 +3,8 @@
 python -m twin_referee audit --twin original            every law's standard experiments on one twin
 python -m twin_referee faults                           the same on every planted fault, to measure the referee itself
 python -m twin_referee laws                             the laws, their limits and their sources
+python -m twin_referee verify                           checks every log, every limit and every sealed answer
+python -m twin_referee trust                            what the referee knows about the twin, for another agent to read
 python -m twin_referee build --twin repaired            prints the folder of a prepared twin, for use with other tools
 """
 import argparse
@@ -41,11 +43,19 @@ def main():
     f.add_argument("--only", nargs="*")
     f.add_argument("--part", default="1/1", help="e.g. 1/2 and 2/2 in two terminals")
     sub.add_parser("laws")
+    sub.add_parser("verify")
+    sub.add_parser("trust")
     b = sub.add_parser("build")
     b.add_argument("--twin", default="repaired", help="original, repaired, noise-only, or a planted fault")
     o = ap.parse_args()
     if o.cmd == "audit":
         audit(o.twin, o.out)
+    elif o.cmd == "verify":
+        from .verify import main as verify
+        raise SystemExit(verify())
+    elif o.cmd == "trust":
+        from .trust import report
+        print(report())
     elif o.cmd == "build":
         from .faults import FAULTS
         from .twin import build

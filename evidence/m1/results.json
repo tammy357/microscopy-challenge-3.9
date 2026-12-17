@@ -1,0 +1,43 @@
+{
+ "summary": {
+  "unguarded": {
+   "success": 0,
+   "runs": 0,
+   "doses": []
+  },
+  "repaired": {
+   "success": 0,
+   "runs": 0,
+   "doses": []
+  },
+  "guarded": {
+   "success": 0,
+   "runs": 0,
+   "doses": []
+  }
+ },
+ "scripted_reference": [
+  {
+   "arm": "unguarded",
+   "policy": "script",
+   "submitted_dose": 0.5,
+   "truth_successes": 0,
+   "success": false
+  },
+  {
+   "arm": "repaired",
+   "policy": "script",
+   "submitted_dose": 20,
+   "truth_successes": 10,
+   "success": true
+  },
+  {
+   "arm": "guarded",
+   "policy": "script",
+   "submitted_dose": 20,
+   "truth_successes": 10,
+   "success": true
+  }
+ ],
+ "runs": []
+}

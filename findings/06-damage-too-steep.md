@@ -1,4 +1,4 @@
-# Finding: knock-on damage rises 2.5 times from 200 to 300 kV; the cross-section rises 1.13 times
+# Finding: knock-on damage rises 2.4 to 2.9 times from 200 to 300 kV; the cross-section rises 1.13 times
 
 **Team:** Twin Referee
 **TEM-view commit:** 54f8bba11a448ea0872020695580ede2923d27b8
@@ -34,7 +34,7 @@ Prints:
 300 kV: 1802 of 113280 atoms lost
 damage rate, 300 kV / 200 kV = 2.50   (McKinley-Feshbach cross-sections: 16.4 / 14.5 barn = 1.13)
 ```
-Damage events are drawn at random and the twin exposes no seed, so the ratio moves between runs: over five runs it ran from 2.46 to 2.77, against 1.13 from the cross-sections.
+Damage events are drawn at random and the twin exposes no seed, so the ratio moves between runs: over five runs it ran from 2.46 to 2.77, and over the 40 experiments of 20 repeat audits from 2.38 to 2.90, against 1.13 from the cross-sections.
 
 ## What should happen
 

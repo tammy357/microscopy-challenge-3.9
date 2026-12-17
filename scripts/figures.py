@@ -57,11 +57,11 @@ def consequences(size=(7.2, 2.9)):
     a.set_ylabel("Spot brightness, hot / cold")
     a.text(1.02, 0.55, "law applies", ha="center", fontsize=7, color="0.35")
     a.legend(fontsize=7, frameon=False, loc="upper left")
-    f = json.load(open(ROOT / "evidence/autofocus.json"))
-    for key, label, style in (("original", "as supplied (no noise)", dict(marker="o", color=DARK)), ("noise fix only", "with noise put back", dict(marker="^", color="#d55e00", mfc="white")),
-                              ("all six fixes", "with six small fixes", dict(marker="s", color=BLUE, mfc="white"))):
-        d = sorted(f[key], key=float)
-        b.plot([float(x) for x in d], [sum(s >= 80 for s in f[key][x]) for x in d], ms=4, lw=0.9, label=label, **style)
+    t = json.load(open(ROOT / "evidence/m1/dose_tables.json"))["table"]  # organisers' scorer, seeds 1-10, its own success flag
+    for key, label, style in (("original", "as supplied (no noise)", dict(marker="o", color=DARK)), ("noise-only", "with its own noise put back", dict(marker="^", color="#d55e00", mfc="white")),
+                              ("repaired", "with six small fixes", dict(marker="s", color=BLUE, mfc="white"))):
+        d = sorted(t[key], key=float)
+        b.plot([float(x) for x in d], [t[key][x]["n_success"] for x in d], ms=4, lw=0.9, label=label, **style)
     b.set_xscale("log")
     b.set_xticks([0.5, 5, 50, 500, 20000], ["0.5", "5", "50", "500", "20k"])
     b.minorticks_off()

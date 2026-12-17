@@ -28,26 +28,27 @@ repeat audits, six of the seven break every time and damage-versus-voltage in 12
 
 | Finding | TEM-view | Physics |
 | --- | --- | --- |
-| 1. Heated atoms gain weight | Heating a 2 nm crystal brightens its diffraction spots by 19 % | They should dim by about 9 % |
+| 1. Heated atoms gain weight | Heating 2 nm of SrTiO3 brightens its inner diffraction spots by 19 % | They should dim by about 12 % |
 | 2. No shot noise for scripts | Images identical at 0.5 and 20,000 electrons per square angstrom | Noise falls as one over the square root of the dose |
 | 3. Damage stops outside imaging | Graphene loses no atoms in diffraction, CBED, EDS, EELS, Ronchigram or holography | The same beam does the same damage |
 | 4. The probe stays sharp | Dark-field images unchanged when the lens and gun get much worse | The lattice should lose 79 % of its contrast at 80 kV |
 | 5. Thickness vanishes | 5 nm and 80 nm of crystal give the same dark-field signal | 80 nm should be about 11 times brighter |
-| 6. Damage rises too fast | 2.5 times faster at 300 kV than at 200 kV | 1.13 times, from the knock-on cross-sections |
+| 6. Damage rises too fast | 2.4 to 2.9 times faster at 300 kV than at 200 kV | 1.13 times, from the knock-on cross-sections |
 
 ![Every standard experiment on both twins, each scaled so that its law's allowed range runs from 0 to 1.](verdicts.png)
 
-Finding 1 also puts X-ray composition out by 30 to 40 % at high zoom. Findings 1 and 2 contradict TEM-view's own README; findings 3 and 4
+Finding 1 also puts X-ray composition out by 33 to 40 % in a 3 nm field. Findings 1 and 2 contradict TEM-view's own README; findings 3 and 4
 are partly documented (energy spread appears only under TEM and in-line holography in its calibration table, and the README says the beam knocks
 carbon out of graphene in TEM/STEM), and the findings say so.
 
-The other seven laws hold, several well: focus rings and the TEM information limit within 2 %, lattice spacings within 0.1 %, thickness
+The other seven laws hold, several well: focus rings and the TEM information limit within 2.5 %, lattice spacings within 0.1 %, thickness
 from energy loss within 4 %.
 
 ### What it costs
 
 We ran the organisers' own autofocus example, unchanged, on ten misaligned microscopes per dose. On the twin as supplied it succeeds ten
-times out of ten at half an electron per square angstrom, and returns the same ten scores there as at 20,000. Put the missing noise back
+times out of ten at half an electron per square angstrom, returns the same ten scores there as at 20,000, and its scorer logs a dose of
+0 every time. Put the missing noise back
 and it fails at 2 and becomes reliable at about 10 to 20. An agent tuned on this twin would choose a dose at least twenty times too low,
 and challenge 2 of this hackathon is scored in that noiseless microscope.
 
@@ -74,7 +75,8 @@ confirmed the damage-versus-voltage break; `scripts/check_limits.py` lists every
 ### Limits
 
 The referee only sees what its laws look at. The repaired twin is not a correct microscope: diffraction is still single scattering, and
-4D-STEM, CBED and Ronchigrams still have no noise. The patches are suggestions for TEM-view's author and have not been reviewed by him.
+4D-STEM, CBED and Ronchigrams still have no noise. The patches are suggestions for TEM-view's author and have not been reviewed by him. Git and log times come from our own machine, so
+the order of laws and runs can be checked in the history but not proved to an outsider.
 Similar auditors exist for other kinds of simulator; our searches found none for a microscope, which does not prove there is none.
 
 ### Reproduce

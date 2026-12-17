@@ -16,28 +16,31 @@ TEM-view breaks 7 of the 14 laws. Each one was broken by at least two different 
 cause there is a small fix. With the fixes in place, the same tests find nothing broken.
 
 We repeated the whole audit 20 times on each twin, because damage and X-ray counts are random and the twin has no seed
-(`evidence/repeats/`). Six of the seven break in every run. The seventh, damage from 200 to 300 kV, is confirmed in 12 of 20 runs and broken
-by only one of its two experiments in the rest: its margin is small in the standard audit, although the dedicated reproduction measures
-2.5 to 2.8 times against 1.13 in five runs out of five. The repaired twin passes all 14 laws in all 20 runs: no false accusation in 280
-verdicts, and one "undecided".
+(`evidence/repeats/`). Six of the seven break in every run. The seventh, damage from 200 to 300 kV, is confirmed in 12 of 20 runs, broken by only one of its
+two experiments in 7 and undecided in 1. All 40 of its experiments measure a rise of 2.4 to 2.9 times against the 1.13 expected, but
+the allowed range reaches twice the expected value, so counting noise decides how many audits confirm it. The repaired twin is never
+accused: 279 of its 280 verdicts hold and one is "undecided". Every number in this README is recomputed from the logs by
+[`scripts/claims.py`](scripts/claims.py) into [`evidence/claims.json`](evidence/claims.json).
 
 ![Every experiment on both twins against the allowed range](docs/verdicts.png)
 
 | Finding | TEM-view | Physics | Who gets hurt |
 | --- | --- | --- | --- |
-| [1. Heated atoms gain weight](findings/01-atoms-gain-weight.md) | Heating a 2 nm crystal makes its diffraction spots 19 % brighter | They should get 9 % dimmer | Students learn the opposite of Debye-Waller damping. The same fault puts X-ray composition off by 30 to 40 % at high zoom |
+| [1. Heated atoms gain weight](findings/01-atoms-gain-weight.md) | Heating 2 nm of SrTiO3 to 1000 K makes its inner diffraction spots 19 % brighter | They should get 12 % dimmer | Students learn the opposite of Debye-Waller damping. The same fault puts X-ray composition off by 33 to 40 % in a 3 nm field |
 | [2. No shot noise for scripts](findings/02-no-shot-noise.md) | Images are identical at 0.5 and 20,000 electrons per square angstrom | Noise should fall as one over the square root of the dose | Anything trained on this data learns that dose does not matter |
 | [3. Damage stops outside imaging](findings/03-damage-stops.md) | Graphene loses no atoms in diffraction, CBED, EDS, EELS, Ronchigram or holography | The same beam does the same damage | An agent learns that these modes are free |
 | [4. The probe stays sharp](findings/04-probe-stays-sharp.md) | Dark-field images do not change when the lens and gun get much worse | The lattice should lose 79 % of its contrast in our 80 kV test | 80 kV scanning looks far better than it is |
 | [5. Thickness vanishes](findings/05-thickness-vanishes.md) | 5 nm and 80 nm of crystal give the same dark-field signal | 80 nm should be 11 times brighter | Nobody can measure thickness or compare two images |
-| [6. Damage rises too fast](findings/06-damage-too-steep.md) | 2.5 times faster at 300 than at 200 kV | 1.13 times | 300 kV is ruled out for the wrong reason |
+| [6. Damage rises too fast](findings/06-damage-too-steep.md) | 2.4 to 2.9 times faster at 300 than at 200 kV | 1.13 times | 300 kV is ruled out for the wrong reason |
 
 TEM-view gets the other seven right, several of them very well: focus rings within 2 %, the effect of energy spread on TEM images within
-2 %, lattice spacings within 0.1 %, thickness from energy loss within 4 %, and also the 80 kV safe limit for graphene, the voltage dependence
+2.5 %, lattice spacings within 0.1 %, thickness from energy loss within 4 %, and also the 80 kV safe limit for graphene, the voltage dependence
 of radiolysis, and the contrast between elements.
 
-Two of the six are partly written down in TEM-view's documentation, and the findings say so: energy spread is listed as a setting for TEM
-only, and graphene damage is described as happening in TEM and STEM.
+Findings 1 and 2 contradict what TEM-view's own README says it does (Debye-Waller damping, Poisson shot noise). Findings 3 and 4 are
+partly written down there as scope, and the findings say so: graphene damage is described for TEM and STEM, and energy spread is
+listed as a setting for TEM only. Findings 5 and 6 are not mentioned. [`docs/defence.md`](docs/defence.md) quotes the lines and gives
+every limit with its source.
 
 ## Why it matters: an autofocus that works in the dark
 
@@ -45,14 +48,25 @@ We ran the organisers' own autofocus example, unchanged, on ten misaligned micro
 
 ![Heating against thickness, and autofocus against dose](docs/consequences.png)
 
-| Dose (electrons per square angstrom) | 0.5 | 2 | 5 | 10 | 20 | 50 | 400 | 20,000 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TEM-view as supplied | 10/10 | 10/10 | | 10/10 | | 10/10 | 10/10 | 10/10 |
-| with the noise fix only | | 0/10 | 6/10 | 10/10 | 10/10 | 10/10 | 10/10 | |
-| with all six fixes | | 0/10 | 0/10 | 5/10 | 10/10 | 10/10 | 10/10 | 10/10 |
+| Dose (electrons per square angstrom) | 0.5 | 1 | 2 | 5 | 10 | 20 | 50 | 400 | 20,000 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TEM-view as supplied | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 |
+| with its own noise put back (fix 02 only) | 0/10 | 0/10 | 0/10 | 3/10 | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 |
+| with all six fixes | 0/10 | 0/10 | 0/10 | 0/10 | 2/10 | 10/10 | 10/10 | 10/10 | 10/10 |
 
-On the twin as supplied it succeeds every time at half an electron per square angstrom. Put the missing noise back and it fails at 2 and
-becomes reliable at about 10 to 20. An agent trained on the original would pick a dose at least 20 times too low.
+Scored by the organisers' own `evaluate.py`, seeds 1 to 10 ([`evidence/m1/dose_tables.json`](evidence/m1/dose_tables.json), which also
+has 100, 200 and 1,000: 10/10 everywhere). On the twin as supplied the routine succeeds every time at half an electron per square
+angstrom and returns the same ten scores as at 20,000, and the scorer's "dose used" is 0 in all 360 scored runs. Put the missing noise
+back and it fails at 2 and becomes reliable at 10 to 20. A loop that tunes the dose on the twin as supplied settles on 0.5, at least 20
+times too low ([`evidence/m1/results.json`](evidence/m1/results.json), scripted). Near the threshold the counts move between runs because
+the noise is not seeded: an earlier run ([`evidence/autofocus.json`](evidence/autofocus.json)) gave 6/10 at 5 with the noise fix and
+5/10 at 10 with all six.
+
+![What the autofocus is given at the lowest dose](docs/what_the_agent_saw.png)
+
+What the routine is given ([`scripts/figure_noise.py`](scripts/figure_noise.py)). As TEM-view returns it to a script, the image at half an
+electron per square angstrom is as clean as at any dose, and the rings the autofocus fits are plain (a, b left). With TEM-view's own
+noise model the same dose is 0.36 counted electrons per pixel and the rings are gone (middle); at 20 they are back (right).
 
 ## Run it
 
@@ -66,6 +80,7 @@ python -m twin_referee audit --twin repaired      # the same with the six fixes
 sh scripts/reproduce_all.sh                       # six short scripts, one per finding, using only the hackathon kit
 python -m pytest                                  # 12 tests of the referee itself, no simulator needed
 python scripts/check_limits.py                    # proves no law's limits were moved after it was written
+python -m twin_referee verify                     # checks every log's fingerprint chain, every limit and the sealed answers
 ```
 
 TEM-view's own test suite passes on both twins, so the six fixes break nothing it tests: 25 passed and 1 skipped either way
@@ -144,6 +159,9 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 
 ## Limits
 
+- The times in git and in the logs come from our own machine, and this repository was first pushed to GitHub on 17 December, after
+  the audits had run. So "limits fixed in advance" can be checked inside the history (`python scripts/check_limits.py`,
+  `python -m twin_referee verify`), but the dates themselves cannot be proved to an outsider.
 - The referee only sees what its 14 laws look at. It missed doubled oxygen X-rays, for example, because it compares composition between zooms and not with
   an absolute standard.
 - The repaired twin is not a correct microscope. It still treats diffraction as single scattering, so thick crystals stay wrong, and 4D-STEM, CBED and
@@ -157,9 +175,11 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
   verdicts come from code and not from Claude. The team set the goal, approved the choice of challenge, and repeated the first six checks independently on
   Google Colab ([notebook](evidence/independent_run_colab.ipynb)).
 - **Valency MCP** found the paper behind every law. The search that found each one is stored next to the law in
-  [`laws.py`](twin_referee/laws.py), and the agent can ask for it with the `why` tool. Three searches changed the work: the graphene cross-section papers led to
-  finding 6, the formula of Malis et al. became an independent check that TEM-view passes, and the SrTiO3 brightness measurements of LeBeau et al. set the
-  standard for finding 5.
+  [`laws.py`](twin_referee/laws.py), and the agent can ask for it with the `why` tool. We ran all 14 searches again on 17 December and kept
+  each request id: every cited paper is in the top five of its own search ([`evidence/valency/provenance.json`](evidence/valency/provenance.json)).
+  Three of the papers set numbers the referee tests against: the 21.14 eV threshold of Susi et al. (finding 6 and the 80 kV law), the
+  log-ratio formula of Malis et al. (EELS thickness, which TEM-view passes), and the absolute dark-field measurements of LeBeau et al. in
+  SrTiO3 (why the multislice standard behind finding 5 can be trusted). [`docs/defence.md`](docs/defence.md) lists every limit with its source.
 
 ## What is in here
 
@@ -168,9 +188,12 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 | `twin_referee/` | the laws, the measuring tools, the verdict rules, the MCP server, the planted faults, the sealed rounds |
 | `findings/` | six reports in the challenge's template, each with a short script |
 | `fixes/` | the six fixes as small patches |
-| `evidence/` | every log behind the numbers above |
+| `evidence/` | every log behind the numbers above; `claims.json` recomputes each quoted number from them |
+| `evidence/m1/` | the agent dose experiment: its pre-registration, the scored dose tables and, once run, every transcript |
+| `evidence/valency/` | the Valency search behind each law, with request ids |
+| `docs/` | the two-page summary, the physics defence sheet, the figures and the video script |
 | `notebooks/` | a Colab notebook that repeats the audit |
-| `scripts/` | fetching the twin, reproductions, figures, reference calculations |
+| `scripts/` | fetching the twin, reproductions, figures, reference calculations, the API experiments (each with a hard spending cap) |
 
 ## Credits and licence
 

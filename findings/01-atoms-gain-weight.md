@@ -66,8 +66,8 @@ The X-ray part has the same cause. The ratio of oxygen to silicon in the two fie
 ## How much it matters
 
 The sign is wrong. A student who heats the specimen sees the diffraction spots brighten and learns the opposite of Debye-Waller damping.
-Anyone who reads temperature from spot brightness gets cooling for heating. X-ray composition is off by about 30 to 40 % in fields of
-3 to 5 nm and right from about 10 nm up.
+Anyone who reads temperature from spot brightness gets cooling for heating. X-ray composition is off by 33 to 40 % in a 3 nm field and 26 to 33 % in a 5 nm
+field (20 repeat audits), and right from about 10 nm up.
 
 ## What TEM-view says about it
 
