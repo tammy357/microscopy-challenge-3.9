@@ -144,9 +144,10 @@ def chart(rows, refs):
     ax.axhline(0, color="0.2", lw=0.8)
     ax.spines[["top", "right"]].set_visible(False)
     ax.set_ylabel("runs whose dose works once\nTEM-view's own noise is on")
-    ax.set_title(f"Claude Sonnet 5.5 chooses an autofocus dose on the twin (scripted policy: "
-                 + ", ".join(f"{label[r['arm']].splitlines()[0]} {'works' if r['success'] else 'fails'}" for r in refs) + ")", fontsize=7, loc="left")
-    fig.tight_layout()
+    ax.set_title("Autofocus dose chosen by Claude Sonnet 5.5, five runs per arm", fontsize=9, loc="left")
+    fig.text(0.01, 0.01, "A fixed script gives the same answers: " + ", ".join(f"{label[r['arm']].replace(chr(10), ' ')} {'works' if r['success'] else 'fails'}"
+             for r in refs) + ".", fontsize=6.5, color="0.3")
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     out = ROOT / "docs" / "m1_flip.png"
     fig.savefig(out, dpi=300)
     print("chart:", out)

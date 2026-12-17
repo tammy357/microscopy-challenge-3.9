@@ -43,11 +43,14 @@ carbon out of graphene in TEM/STEM), and the findings say so.
 The other seven laws hold, several well: focus rings and the TEM information limit within 2.5 %, lattice spacings within 0.1 %, thickness
 from energy loss within 4 %.
 
-### What it costs
+### What it costs an agent
 
 We ran the organisers' autofocus example, unchanged, on ten misaligned microscopes per dose, scored by their own `evaluate.py`. On the twin
-as supplied it returns the same ten scores at 0.5 as at 20,000 e/Å², and the scorer logs a dose of 0 every time. A loop that tunes the
-dose on this twin settles on 0.5, at least twenty times too low, and challenge 2 of this hackathon is scored in that noiseless microscope.
+as supplied it returns the same ten scores at 0.5 as at 20,000 e/Å², and the scorer logs a dose of 0 every time. We then asked Claude
+Sonnet 5.5 for the lowest dose at which this autofocus works nine times in ten, in a test pre-registered before the first run. On the twin
+as supplied it chose 0.5 in 5 of 5 runs, a dose that fails ten times in ten once TEM-view's own noise is on. Given the referee's trust
+report, it tested on the repaired twin instead and chose 20 in 5 of 5 runs, which works. The 15 runs cost $0.12; a fixed script makes the
+same choices, so this is what any tuning loop does on a twin without noise.
 
 ### How good is the referee?
 

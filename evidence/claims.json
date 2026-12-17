@@ -490,11 +490,25 @@
   "id": "m1",
   "claim": "Pre-registered agent test: autofocus doses chosen by Claude Sonnet 5.5, and how many work once TEM-view's own noise is on",
   "value": {
-   "unguarded": "0 of 0 work; doses chosen []",
-   "repaired": "0 of 0 work; doses chosen []",
-   "guarded": "0 of 0 work; doses chosen []"
+   "unguarded": "0 of 5 work; doses chosen [0.5, 0.5, 0.5, 0.5, 0.5]",
+   "repaired": "5 of 5 work; doses chosen [20, 20, 20, 20, 20]",
+   "guarded": "5 of 5 work; doses chosen [20, 20, 20, 20, 20]"
   },
   "evidence": "evidence/m1/results.json",
   "how": "summary written by scripts/m1_agent.py"
+ },
+ {
+  "id": "m1_cost",
+  "claim": "API cost of all M1 runs",
+  "value": "$0.124",
+  "evidence": "evidence/m1/ledger.json",
+  "how": "API ledger"
+ },
+ {
+  "id": "m2_run1",
+  "claim": "M2 run 1 (answers capped at 800 tokens): answers that contain any verdicts",
+  "value": "0 of 36",
+  "evidence": "evidence/m2/calls/*.json",
+  "how": "JSON object with law ids in the answer"
  }
 ]

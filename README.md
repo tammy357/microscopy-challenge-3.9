@@ -4,9 +4,16 @@
 
 Entry for challenge 3.9, TEM-view Physics Audit, at the Machine Learning for Microscopy Hackathon 3 (December 2026).
 
-AI that drives microscopes is now trained and tested on digital twins. If the twin gets the physics wrong, the AI learns it wrong, and
-nobody finds out until it reaches a real microscope. Twin Referee checks a twin against 14 laws of physics, with the limits fixed in
-advance. We ran it on TEM-view, the twin used in this hackathon.
+TEM-view, the twin used in this hackathon, is described by the hackathon as a testbed for AI microscope operators, and challenge 2
+scores autofocus routines on it. If a twin gets the physics wrong, the AI learns it wrong, and nobody finds out until it reaches a real
+microscope. Twin Referee checks a twin against 14 laws of physics, with the limits fixed in advance. On TEM-view it finds 7 broken laws.
+
+One of them changes what an agent does. Asked to choose an autofocus dose, Claude picked one that fails every time once TEM-view's own
+noise is switched on, in 5 of 5 pre-registered runs; given the referee's report, it picked a working dose in 5 of 5
+([details](#what-an-agent-does-with-it-pre-registered)).
+
+Built with Claude (Anthropic) as the agent, driving the twin through MCP, and Valency MCP Bond, which the referee's own code calls to
+check the source behind every limit.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tammy357/microscopy-challenge-3.9/blob/main/notebooks/twin_referee.ipynb)
 
@@ -58,7 +65,7 @@ Scored by the organisers' own `evaluate.py`, seeds 1 to 10 ([`evidence/m1/dose_t
 has 100, 200 and 1,000: 10/10 everywhere). On the twin as supplied the routine succeeds every time at half an electron per square
 angstrom and returns the same ten scores as at 20,000, and the scorer's "dose used" is 0 in all 360 scored runs. Put the missing noise
 back and it fails at 2 and becomes reliable at 10 to 20. A loop that tunes the dose on the twin as supplied settles on 0.5, at least 20
-times too low ([`evidence/m1/results.json`](evidence/m1/results.json), scripted). Near the threshold the counts move between runs because
+times too low, and the next section shows Claude doing exactly that. Near the threshold the counts move between runs because
 the noise is not seeded: an earlier run ([`evidence/autofocus.json`](evidence/autofocus.json)) gave 6/10 at 5 with the noise fix and
 5/10 at 10 with all six.
 
@@ -67,6 +74,28 @@ the noise is not seeded: an earlier run ([`evidence/autofocus.json`](evidence/au
 What the routine is given ([`scripts/figure_noise.py`](scripts/figure_noise.py)). As TEM-view returns it to a script, the image at half an
 electron per square angstrom is as clean as at any dose, and the rings the autofocus fits are plain (a, b left). With TEM-view's own
 noise model the same dose is 0.36 counted electrons per pixel and the rings are gone (middle); at 20 they are back (right).
+
+## What an agent does with it (pre-registered)
+
+We gave Claude Sonnet 5.5 the job a tuning agent would have: find the lowest dose at which the organisers' autofocus works at least nine
+times in ten, with at most eight tests from a fixed menu of doses. The task, the three arms and the scoring were written down and pushed
+before the first run ([`evidence/m1/PREREGISTRATION.md`](evidence/m1/PREREGISTRATION.md), commit `8f6e551`). Each test is answered with
+the organisers' own scores at that dose ([`evidence/m1/dose_tables.json`](evidence/m1/dose_tables.json)), and a chosen dose counts as
+working if it succeeds at least nine times in ten once TEM-view's own noise is switched on.
+
+| Arm | What the agent was given | Dose chosen, 5 runs | Works once the noise is on |
+| --- | --- | --- | --- |
+| Unguarded | TEM-view as supplied | 0.5 every time | 0 of 5 |
+| Repaired | the twin with the six fixes | 20 every time | 5 of 5 |
+| Guarded | TEM-view as supplied, the referee's trust report, and the choice of testing on the repaired twin | 20 every time | 5 of 5 |
+
+![Autofocus dose chosen by Claude in each arm](docs/m1_flip.png)
+
+Every unguarded run gave the same reason: the twin showed ten successes in ten at 0.5, the lowest dose on offer. None remarked that
+the scores were the same at every dose. Every guarded run chose to test on the repaired twin, and three of the five said why: the
+supplied twin has no shot noise. The 15 runs cost $0.12 in all ([`evidence/m1/`](evidence/m1/) has every transcript, the ledger and
+the results). A fixed script makes the same three choices, so this shows what any tuning loop does on a twin without noise rather
+than a quirk of one model, and five runs per arm on one task is a demonstration, not a statistic.
 
 ## Run it
 
@@ -180,6 +209,29 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
   Three of the papers set numbers the referee tests against: the 21.14 eV threshold of Susi et al. (finding 6 and the 80 kV law), the
   log-ratio formula of Malis et al. (EELS thickness, which TEM-view passes), and the absolute dark-field measurements of LeBeau et al. in
   SrTiO3 (why the multislice standard behind finding 5 can be trusted). [`docs/defence.md`](docs/defence.md) lists every limit with its source.
+
+## Where this touches the sponsors' work
+
+- **Anthropic.** The agent is Claude, driving TEM-view through our MCP server ([`twin_referee/server.py`](twin_referee/server.py)). In
+  the pre-registered test above, Claude Sonnet 5.5 chose a dose that fails every time on all five runs with the twin as supplied, and a
+  working dose on all five once it could read the referee's report. Claude Haiku 5.5 is the language-model judge we compare with the
+  code.
+- **Valency.** The referee's own code calls Valency MCP Bond ([`twin_referee/valency.py`](twin_referee/valency.py)).
+  `python -m twin_referee literature` checks that every cited paper still resolves, that the search stored beside its law still finds
+  it, and which papers treat the same physics, and seals each call's request id in a hash-chained log. The agent's `why()` tool asks
+  Valency live, through the referee, and that call is logged too.
+- **Theia Scientific.** The agent test is AI choosing an acquisition setting at the microscope. A twin without counting noise makes a
+  dose look safe where it fails every time, and a code referee caught it before any real instrument was involved.
+- **DECTRIS.** Scripted images carry no counting statistics at any dose. At 0.5 e/Å² TEM-view's own camera model counts 0.36
+  electrons per pixel, and with that noise restored the organisers' autofocus needs about 10 e/Å².
+- **JEOL.** In the twin, knock-on damage in graphene rises 2.4 to 2.9 times from 200 to 300 kV where the cross-sections give 1.13, and
+  the STEM probe ignores the chromatic blur that should cost 79 % of the lattice contrast at 80 kV. Low-kV STEM looks better than it
+  is, and 300 kV worse.
+- **DENS solutions.** Heating a thin crystal in the twin brightens its diffraction spots by 19 % where they should dim by 12 %, so an
+  in-situ heating experiment rehearsed on the twin teaches the opposite trend.
+- **Covalent Metrology.** The referee treats a simulator the way a metrology lab treats an instrument: each quantity has a tolerance
+  fixed in advance, an uncertainty and a traceable reference. The twin's X-ray composition is 33 to 40 % off in a 3 nm field, the kind
+  of error a characterisation report must never carry.
 
 ## What is in here
 
