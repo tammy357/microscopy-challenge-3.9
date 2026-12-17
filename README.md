@@ -159,8 +159,8 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 
 ## Limits
 
-- The times in git and in the logs come from our own machine, and this repository was first pushed to GitHub on 17 December, after
-  the audits had run. So "limits fixed in advance" can be checked inside the history (`python scripts/check_limits.py`,
+- The times in git and in the logs come from our own machine, and this repository was first pushed to GitHub at 23:57 UTC on 16
+  December, after the audits had run. So "limits fixed in advance" can be checked inside the history (`python scripts/check_limits.py`,
   `python -m twin_referee verify`), but the dates themselves cannot be proved to an outsider.
 - The referee only sees what its 14 laws look at. It missed doubled oxygen X-rays, for example, because it compares composition between zooms and not with
   an absolute standard.
