@@ -1,25 +1,49 @@
 # Two-minute video
 
-Shot list in brackets. About 300 spoken words, a little over two minutes at a normal pace.
+Shot list in brackets. Everything on screen is the Referee Court page (`docs/court/index.html`, or the GitHub Pages link once the
+repository is public), recorded as a screen capture. About 290 spoken words, two minutes at a calm pace.
+
+Before recording: open the page, choose "Sealed round 1", and have the "Your turn" tab reset.
 
 ---
 
-**[Screen: the noise figure, left column only]**
+**[Screen: the page header, then the Replay tab with Sealed round 1 at step 0]**
 
-This is what TEM-view hands an autofocus script at half an electron per square angstrom: a clean image, sharp rings. With TEM-view's own noise, that dose is about one electron for every three pixels, and the rings are gone.
+AI agents are starting to run electron microscopes, and they learn on digital twins. So who checks the twin, and who checks the agent?
+This is Twin Referee.
 
-**[Screen: the agent chart]**
+**[Press Play. The agent's proposals appear on the left, the record in the middle, the verdicts on the right]**
 
-So I asked Claude to find the lowest dose at which this hackathon's own autofocus works. On the twin as supplied, it chose half an electron, five times out of five. Switch the noise on, and that dose fails every time. Given my referee's report, it tested on a repaired twin instead and chose twenty, five times out of five. That one works.
+An agent, Claude, proposes experiments through an MCP server, and says why. Plain code measures every result against limits that
+were fixed before testing, and it only accepts an accusation when two different experiments break a law.
 
-**[Screen: the list of laws]**
+**[Press ⏭, then "Open it and check the fingerprint"]**
 
-Twin Referee checks a twin against fourteen laws of electron microscopy. Each allowed range was fixed before testing, from published work or a full calculation, and the referee checks every source live through Valency's MCP server. An AI agent proposes experiments through MCP, but plain code measures every result and gives every verdict. The agent can't move a limit, can't test a law where it doesn't apply, and can't call a law broken until two different experiments break it.
+In this round the computer secretly planted a fault and committed a fingerprint of the answer first. The agent found it in eight
+experiments, and the page checks the fingerprint right here.
 
-**[Screen: the verdict figure]**
+**[Press "Verify the record", then "Change one number", then "Verify" again]**
 
-TEM-view breaks seven of the fourteen. Heat a thin crystal and its diffraction spots get brighter instead of dimmer. Graphene stops taking damage as soon as you leave TEM and STEM. A crystal sixteen times thicker gives the same dark-field signal.
+Every line of the record carries the fingerprint of the line before. Your browser recomputes all of them. If I change one number to
+hide a broken law, the chain turns red.
 
-**[Screen: the planted faults and sealed rounds tables]**
+**[The 14 laws tab, tick "Only the laws TEM-view breaks", open one "Sources" and one "The fix"]**
 
-Six small patches fix all seven, and TEM-view's own tests still pass. To test the referee, I planted twenty-five faults, and it never accused the wrong law. In sealed rounds, where the twin was broken in secret, it found every fault its laws can see, and missed the one no law looks at. That's a small demonstration, not a blind test. Every log is in the repository.
+On TEM-view, seven of fourteen laws break, through six causes. Scripts get noise-free images at any dose, and the dark-field signal
+ignores thickness. Each law shows its source, checked live through Valency's MCP server, and the small patch that fixes it. With all
+six patches, nothing breaks and TEM-view's own tests still pass.
+
+**[Your turn tab: test 0.5 and 20, submit 0.5, show the red result and Claude's runs]**
+
+Why it matters: I asked Claude for the lowest autofocus dose that works. On the twin as supplied it chose half an electron per square
+ångström, five times out of five. That fails every time once the noise is on. After reading the referee's report it chose twenty,
+which works. You can take its seat here.
+
+**[How good is the referee? tab]**
+
+Over twenty repeat audits, six laws break every time, and the repaired twin is never accused. A language model given the same numbers
+agreed on every confirmed break, but quietly dropped the single-experiment warnings.
+
+**[Back to the header]**
+
+The agent proposes. The code decides. And anyone can verify.

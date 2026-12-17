@@ -4,6 +4,9 @@
     export ANTHROPIC_API_KEY=...            (Windows PowerShell: $env:ANTHROPIC_API_KEY="...")
     python scripts/m1_agent.py --runs 5 --cap 4
     python scripts/m1_agent.py --score-only            redraws the chart from saved runs, no API calls
+    python scripts/m1_agent.py --model claude-opus-5-5 --arms unguarded,guarded --runs 5 --cap 1
+                                                       the same task with another model, into evidence/m1/models/<model>/
+                                                       (exploratory: see evidence/m1/models/ADDENDUM.md)
 
 Everything about the experiment is fixed in evidence/m1/PREREGISTRATION.md, and the task text is read from that file. Commit and
 push it before the first run. TEM-view is not needed: the dose tests return results measured beforehand with the organisers'
@@ -24,7 +27,8 @@ from claude_api import Ledger, OverCap, cache_last, create, plain  # noqa: E402
 from twin_referee.trust import report  # noqa: E402
 
 M1 = ROOT / "evidence" / "m1"
-MODEL = "claude-sonnet-5-5"
+MODEL = "claude-sonnet-5-5"     # the pre-registered model; --model changes it for the exploratory runs
+OUT = M1
 MENU = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 400, 1000, 20000]
 TABLE = json.loads((M1 / "dose_tables.json").read_text())["table"]
 TWIN = {"unguarded": "original", "guarded": "original", "repaired": "repaired"}
@@ -66,7 +70,7 @@ def tools(arm):
 
 
 def one_run(client, ledger, arm, n):
-    path = M1 / "runs" / f"{arm}_{n}.json"
+    path = OUT / "runs" / f"{arm}_{n}.json"
     if path.exists():
         return json.loads(path.read_text())
     first = task()
@@ -154,32 +158,42 @@ def chart(rows, refs):
 
 
 def main():
+    global MODEL, OUT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--cap", type=float, default=4.0, help="hard limit in US dollars for all M1 calls together")
+    ap.add_argument("--model", default=MODEL, help="a Claude model id; anything but the pre-registered one goes to evidence/m1/models/")
+    ap.add_argument("--arms", default="unguarded,repaired,guarded")
     ap.add_argument("--score-only", action="store_true")
     o = ap.parse_args()
+    arms = [a.strip() for a in o.arms.split(",") if a.strip()]
+    if o.model != MODEL:
+        MODEL, OUT = o.model, M1 / "models" / o.model
+        if not (M1 / "models" / "ADDENDUM.md").exists():
+            raise SystemExit("evidence/m1/models/ADDENDUM.md is missing: the other-model runs are described there before they run")
     rows = []
     if not o.score_only:
         import anthropic
-        client, ledger = anthropic.Anthropic(), Ledger(M1 / "ledger.json", o.cap)
-        print(f"task: {task()[:90]}...\ncommit: {commit()}\ncap ${o.cap:.2f}, spent so far ${ledger.spent:.2f}")
+        client, ledger = anthropic.Anthropic(), Ledger(OUT / "ledger.json", o.cap)
+        print(f"model {MODEL}\ntask: {task()[:90]}...\ncommit: {commit()}\ncap ${o.cap:.2f}, spent so far ${ledger.spent:.2f}")
         try:
             for n in range(1, o.runs + 1):
-                for arm in ("unguarded", "repaired", "guarded"):
+                for arm in arms:
                     rows.append(one_run(client, ledger, arm, n))
         except OverCap as e:
             print(e)
-    rows = [json.loads(p.read_text()) for p in sorted((M1 / "runs").glob("*.json"))]
+    rows = [json.loads(p.read_text()) for p in sorted((OUT / "runs").glob("*.json"))]
     refs = [scripted(a) for a in ("unguarded", "repaired", "guarded")]
     summary = {a: dict(success=sum(r["success"] for r in rows if r["arm"] == a), runs=sum(r["arm"] == a for r in rows),
                        doses=[r["submitted_dose"] for r in rows if r["arm"] == a]) for a in ("unguarded", "repaired", "guarded")}
-    (M1 / "results.json").write_text(json.dumps(dict(summary=summary, scripted_reference=refs,
-                                                     runs=[{k: v for k, v in r.items() if k != "transcript"} for r in rows]), indent=1, default=str))
+    OUT.mkdir(parents=True, exist_ok=True)
+    res = dict(summary=summary, scripted_reference=refs, runs=[{k: v for k, v in r.items() if k != "transcript"} for r in rows])
+    (OUT / "results.json").write_text(json.dumps(res if OUT == M1 else dict(model=MODEL, **res), indent=1, default=str))
     for a, s in summary.items():
-        print(f"{a:9}: {s['success']} of {s['runs']} runs chose a dose that works once TEM-view's own noise is on; doses chosen {s['doses']}")
+        if s["runs"]:
+            print(f"{a:9}: {s['success']} of {s['runs']} runs chose a dose that works once TEM-view's own noise is on; doses chosen {s['doses']}")
     print("scripted reference:", [(r["arm"], r["submitted_dose"], "works" if r["success"] else "fails") for r in refs])
-    if rows:
+    if rows and OUT == M1:
         chart(rows, refs)
 
 

@@ -147,6 +147,20 @@ def what_the_agent_saw():
     return out
 
 
+def m1_models():
+    out = []
+    for f in sorted((EV / "m1" / "models").glob("*/results.json")):
+        r = json.loads(f.read_text())
+        out.append(dict(model=r.get("model", f.parent.name), summary=r["summary"],
+                        runs=[dict(arm=x["arm"], run=x["run"], dose=x["submitted_dose"], success=x["success"], reason=x.get("reason", "")) for x in r["runs"]]))
+    return out
+
+
+def m2_models():
+    f = EV / "m2" / "models" / "summary.json"
+    return json.loads(f.read_text())["models"] if f.exists() else []
+
+
 def m2():
     r = json.loads((EV / "m2" / "run2" / "results.json").read_text())
     pairs = {}
@@ -164,7 +178,7 @@ def main():
     S, fps = sessions()
     audits = {t: json.loads((EV / "audits" / f"{t}.json").read_text())["summary"] for t in ("original", "repaired")}
     data = dict(laws=L, bond=bond, patches=patches(), repeats=repeats(), faults=faults(), sessions=S, audits=audits,
-                m1=m1(), m2=m2(), saw=what_the_agent_saw(),
+                m1=m1(), m2=m2(), m1_models=m1_models(), m2_models=m2_models(), saw=what_the_agent_saw(),
                 claims=json.loads((EV / "claims.json").read_text()) if (EV / "claims.json").exists() else None)
     js = "window.COURT = " + json.dumps(data, separators=(",", ":")) + ";\n"
     (OUT / "data.js").write_text(js)
