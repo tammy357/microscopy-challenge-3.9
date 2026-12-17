@@ -485,5 +485,16 @@
   "value": "19 of 19 law-reference pairs",
   "evidence": "evidence/valency/provenance.json",
   "how": "rank of the cited paper in each query's top 5"
+ },
+ {
+  "id": "m1",
+  "claim": "Pre-registered agent test: autofocus doses chosen by Claude Sonnet 5.5, and how many work once TEM-view's own noise is on",
+  "value": {
+   "unguarded": "0 of 0 work; doses chosen []",
+   "repaired": "0 of 0 work; doses chosen []",
+   "guarded": "0 of 0 work; doses chosen []"
+  },
+  "evidence": "evidence/m1/results.json",
+  "how": "summary written by scripts/m1_agent.py"
  }
 ]

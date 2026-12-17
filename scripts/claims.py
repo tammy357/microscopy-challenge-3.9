@@ -154,6 +154,44 @@ def main():
         f"{sum(r['rank_in_top5'] is not None for r in prov)} of {len(prov)} law-reference pairs", "evidence/valency/provenance.json",
         "rank of the cited paper in each query's top 5")
 
+    # the agent test (M1), the language-model judge (M2) and the live literature check, once they have been run
+    m1 = EV / "m1" / "results.json"
+    if m1.exists():
+        t = json.load(open(m1))
+        add("m1", "Pre-registered agent test: autofocus doses chosen by Claude Sonnet 5.5, and how many work once TEM-view's own noise is on",
+            {a: f"{v['success']} of {v['runs']} work; doses chosen {v['doses']}" for a, v in t["summary"].items()}, "evidence/m1/results.json",
+            "summary written by scripts/m1_agent.py")
+        led = EV / "m1" / "ledger.json"
+        if led.exists():
+            add("m1_cost", "API cost of all M1 runs", f"${json.load(open(led))['spent_usd']:.3f}", "evidence/m1/ledger.json", "API ledger")
+    calls1 = sorted((EV / "m2" / "calls").glob("*.json"))
+    if calls1:
+        def has_verdicts(text, truth):
+            for m in re.finditer(r"\{[^{}]*\}", text, re.S):
+                try:
+                    d = json.loads(m.group(0))
+                except ValueError:
+                    continue
+                if isinstance(d, dict) and any(k in d for k in truth):
+                    return True
+            return False
+        rows1 = [json.load(open(f)) for f in calls1]
+        add("m2_run1", "M2 run 1 (answers capped at 800 tokens): answers that contain any verdicts",
+            f"{sum(has_verdicts(r['answer'], r['code']) for r in rows1)} of {len(rows1)}", "evidence/m2/calls/*.json", "JSON object with law ids in the answer")
+    m2 = EV / "m2" / "run2" / "results.json"
+    if m2.exists():
+        t = json.load(open(m2))
+        add("m2_run2", "M2 run 2: Claude Haiku 5.5 as referee of the same logs, per log and condition",
+            {f"{x['log']} / {x['condition']}": f"answered {x.get('answered', x['calls'])} of {x['calls']}; with a false accusation {x['with_false_accusation']}, "
+             f"with a miss {x['with_miss']}" for x in t["summary"]}, "evidence/m2/run2/results.json", "summary written by scripts/m2_llm_judge.py")
+    bond = EV / "valency" / "bond_check.json"
+    if bond.exists():
+        t = json.load(open(bond))
+        add("valency_bond", "The referee's own calls to Valency MCP Bond",
+            f"{t['calls']} calls on {t['checked']}; {t['resolve']} of {t['sources']} sources resolve; {t['found_again_by_stored_search']} of "
+            f"{t['sources']} found again by their stored search; log intact {t['log_intact']}", "evidence/valency/bond_check.json, bond_ledger.jsonl",
+            "written by python -m twin_referee literature")
+
     (EV / "claims.json").write_text(json.dumps(claims, indent=1, default=str) + "\n")
     for c in claims:
         v = c["value"] if isinstance(c["value"], str) else json.dumps(c["value"], default=str)[:400]
