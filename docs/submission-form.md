@@ -20,7 +20,10 @@ integrity
 1
 
 **Public code link**
-https://github.com/tammy357/microscopy-challenge-3.9
+https://github.com/tammy357/microscopy-challenge-3.9 (link the final commit: .../tree/<commit>)
+
+**Live page**
+https://tammy357.github.io/microscopy-challenge-3.9/court/ (replay, verify in the browser, and ask Claude about the record)
 
 **Video**
 YouTube, unlisted
