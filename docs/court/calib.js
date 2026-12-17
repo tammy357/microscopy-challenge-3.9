@@ -73,7 +73,8 @@
           <p>Eleven hidden parameters of a mystery instrument, from a TEM focal series, a gold diffraction pattern and a HAADF image.
           Every acquisition is fitted pixel by pixel with TEM-view itself; at the answer the residuals are pure counting noise
           (Poisson deviance per pixel ${f(D.deviance_per_px.tem, 2)}, ${f(D.deviance_per_px.stem, 2)} and ${f(D.deviance_per_px.diffraction, 2)}).
-          <a href="${REPO37}" target="_blank" rel="noopener">The repository</a>.</p>
+          <a href="${REPO37}" target="_blank" rel="noopener">The repository</a>; its
+          <a href="${REPO37}/blob/main/docs/calibration-certificate.md" target="_blank" rel="noopener">calibration certificate</a> gives every value with its expanded uncertainty, budget and traceability.</p>
           <table><tr><th>Parameter</th><th>Value</th><th>1σ</th><th>Tolerance</th><th>Read from</th></tr>${rows}</table>
           ${synRow}
         </div>
