@@ -104,20 +104,25 @@ export default async function handler(req, res) {
 
   const messages = [...cleanHistory(body.history), { role: "user", content: question }];
   const t0 = Date.now();
+  const call = (withEffort) => fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({
+      model: MODEL, max_tokens: MAX_TOKENS, ...(withEffort ? { output_config: { effort: EFFORT } } : {}),
+      system: [{ type: "text", text: RULES }, { type: "text", text: RECORD_TEXT, cache_control: { type: "ephemeral" } }],
+      messages,
+    }),
+    signal: AbortSignal.timeout(25000),
+  });
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL, max_tokens: MAX_TOKENS, output_config: { effort: EFFORT },
-        system: [{ type: "text", text: RULES }, { type: "text", text: RECORD_TEXT, cache_control: { type: "ephemeral" } }],
-        messages,
-      }),
-      signal: AbortSignal.timeout(25000),
-    });
-    const data = await r.json().catch(() => ({}));
+    let r = await call(true);
+    let data = await r.json().catch(() => ({}));
+    if (r.status === 400 && /effort|output_config/i.test(data?.error?.message || "")) {   // a model without the effort setting
+      r = await call(false);
+      data = await r.json().catch(() => ({}));
+    }
     if (!r.ok) {
-      console.error(JSON.stringify({ ask: "upstream", status: r.status, type: data?.error?.type || null }));
+      console.error(JSON.stringify({ ask: "upstream", status: r.status, type: data?.error?.type || null, message: String(data?.error?.message || "").slice(0, 300) }));
       return send(res, 502, { error: "The assistant could not answer just now." });
     }
     const answer = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();

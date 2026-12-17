@@ -108,6 +108,24 @@ test("an upstream failure gives a plain error, not Claude's", async () => {
   assert.deepEqual(await r.json(), { error: "The assistant could not answer just now." });
 });
 
+test("a model that refuses the effort setting is asked again without it", async () => {
+  let n = 0;
+  const saved = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).startsWith("https://api.anthropic.com/")) return realFetch(url, init);
+    const body = JSON.parse(init.body);
+    calls.push({ body });
+    n += 1;
+    if (body.output_config) return new Response(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "output_config.effort: not supported" } }), { status: 400 });
+    return new Response(JSON.stringify({ content: [{ type: "text", text: "ok" }], stop_reason: "end_turn" }), { status: 200 });
+  };
+  const r = await ask({ question: "What is magCal?" }, { ip: "9.9.9.9" });
+  globalThis.fetch = saved;
+  assert.equal(r.status, 200);
+  assert.equal(n, 2);
+  assert.equal(calls.at(-1).body.output_config, undefined);
+});
+
 test("without a key it says so and calls nothing", async () => {
   const key = process.env.ANTHROPIC_API_KEY;
   delete process.env.ANTHROPIC_API_KEY;
