@@ -6,6 +6,8 @@ python -m twin_referee laws                             the laws, their limits a
 python -m twin_referee verify                           checks every log, every limit and every sealed answer
 python -m twin_referee trust                            what the referee knows about the twin, for another agent to read
 python -m twin_referee build --twin repaired            prints the folder of a prepared twin, for use with other tools
+python -m twin_referee literature                      re-checks every law's sources live through Valency MCP Bond (needs VALENCY_TOKEN)
+python -m twin_referee audit --twin original --literature   the same check first, sealed in the audit's own log
 """
 import argparse
 import json
@@ -15,15 +17,20 @@ from .laws import LAWS
 from .referee import Ledger, Referee
 
 
-def audit(twin, out, quiet=False):
+def audit(twin, out, quiet=False, literature=False):
     from .twin import connect
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     log = out / f"{twin}.jsonl"
     log.unlink(missing_ok=True)
+    ledger = Ledger(log)
+    if literature:                                     # the sources are checked live and sealed in the same log as the experiments
+        import asyncio
+        from .valency import check_sources
+        asyncio.run(check_sources(ledger, LAWS, log=(lambda x: None) if quiet else print))
     t, tem = time.time(), connect(twin)
     try:
-        s = Referee(tem, Ledger(log)).standard(say=lambda x: None if quiet else print(x, flush=True))
+        s = Referee(tem, ledger).standard(say=lambda x: None if quiet else print(x, flush=True))
     finally:
         tem.close()
     bad = [k for k, v in s.items() if v == "BROKEN"]
@@ -38,6 +45,7 @@ def main():
     a = sub.add_parser("audit")
     a.add_argument("--twin", default="original")
     a.add_argument("--out", default="evidence/audits")
+    a.add_argument("--literature", action="store_true", help="check every source through Valency MCP Bond first")
     f = sub.add_parser("faults")
     f.add_argument("--out", default="evidence/faults")
     f.add_argument("--only", nargs="*")
@@ -45,11 +53,15 @@ def main():
     sub.add_parser("laws")
     sub.add_parser("verify")
     sub.add_parser("trust")
+    sub.add_parser("literature")
     b = sub.add_parser("build")
     b.add_argument("--twin", default="repaired", help="original, repaired, noise-only, or a planted fault")
     o = ap.parse_args()
     if o.cmd == "audit":
-        audit(o.twin, o.out)
+        audit(o.twin, o.out, literature=o.literature)
+    elif o.cmd == "literature":
+        from .valency import literature
+        literature()
     elif o.cmd == "verify":
         from .verify import main as verify
         raise SystemExit(verify())

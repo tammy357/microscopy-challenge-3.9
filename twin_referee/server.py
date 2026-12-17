@@ -46,10 +46,18 @@ def make(ref):
                      example=x.panel[0]) for x in LAWS.values()]
 
     @app.tool()
-    def why(law_id: str) -> dict:
-        """Where a law comes from: its sources, how its limit was chosen, and the Valency search that found each source."""
+    async def why(law_id: str) -> dict:
+        """Where a law comes from: its sources, how its limit was chosen, and the Valency search that found each source.
+        With VALENCY_TOKEN set, the referee re-runs each search live through Valency MCP Bond and logs the request id."""
+        from . import valency
         x = LAWS[law_id]
-        return dict(law=x.statement, limit=x.why_band, sources=list(x.cites))
+        out = dict(law=x.statement, limit=x.why_band, sources=list(x.cites))
+        if valency.available():
+            try:
+                out["checked_now_through_valency"] = await valency.why_live(x, ref.ledger)
+            except Exception as e:                      # the audit goes on without the live check, and says so
+                out["valency_error"] = str(e)[:200]
+        return out
 
     @app.tool()
     def propose(law_id: str, settings: dict, reason: str) -> dict:
