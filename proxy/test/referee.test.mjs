@@ -24,7 +24,7 @@ test("each number is checked against the entry its sentence cites, then the whol
   assert.deepEqual(marks("The magnification is 0.968706 [C:magCal]."), ["0.968706:cited"]);
   assert.deepEqual(marks("The magnification is 0.9687 [C:magCal]."), ["0.9687:cited"]);
   assert.deepEqual(marks("The magnification is 0.9687 [C:Cc]."), ["0.9687:elsewhere"]);
-  assert.deepEqual(marks("The magnification is 0.9688 [C:magCal]."), ["0.9688:missing"]);
+  assert.deepEqual(marks("The magnification is 0.9731 [C:magCal]."), ["0.9731:missing"]);
   assert.deepEqual(marks("Cc and dE are 1.894 mm and 0.495 eV. [C:Cc][C:dE] Next."), ["1.894:cited", "0.495:cited"]);
   assert.deepEqual(marks("It is 0.9687. A new sentence follows [C:magCal]."), ["0.9687:elsewhere"]);
 });

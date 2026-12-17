@@ -87,7 +87,7 @@
 
   // common questions, answered from the same data
   const Q = (title, answer, keys, goTo, evidence) => add("Question", title, answer, keys, goTo, evidence);
-  Q("What did you find wrong with TEM-view?", `${findings.length} gaps, each with evidence and a fix: ${findings.map(human).join("; ")}.`,
+  Q("What did you find wrong with TEM-view?", `${findings.length} gaps in the physics, each with evidence and a fix: ${findings.map(human).join("; ")}. And one outside the laws: in one session an image can depend on what was simulated before (finding 07, a cache that rounds the pixel size).`,
     "found wrong bug bugs inaccuracies findings physics errors problems", { tab: "laws", only: true }, `${REPO}/tree/main/findings`);
   Q("Can I trust an AI agent to tune the twin?", `Not on its own. On the twin as supplied, which has no shot noise, the agent chose a dose that fails in ${m1.unguarded.runs - m1.unguarded.success} of ${m1.unguarded.runs} runs. Reading the referee's report, it chose a working dose in ${m1.guarded.success} of ${m1.guarded.runs}.`,
     "agent trust ai tune dose autofocus claude misled", { tab: "play" });
@@ -263,7 +263,18 @@
       that matters. Counts of 12 or less are not checked.</details></div>`;
   }
 
+  // Questions a microscopist might start with, shown until the first one is asked.
+  const TRY = ["Which laws does TEM-view break, and why?", "What would an autofocus agent learn wrong from this twin?",
+    "Can I calibrate a real microscope with TEM-view?", "Why can't Cc and dE be recovered?"];
+  const tryRow = $("#askTry");
+  if (AI && tryRow) {
+    tryRow.innerHTML = `<span class="rlabel">Try</span>` + TRY.map((q, i) => `<button class="tryq" data-i="${i}">${esc(q)}</button>`).join("");
+    tryRow.querySelectorAll(".tryq").forEach((b) => (b.onclick = () => askClaude(TRY[+b.dataset.i])));
+    tryRow.hidden = false;
+  }
+
   function draw() {
+    if (tryRow) tryRow.hidden = !AI || turns.length > 0;
     if (!turns.length) { panel.hidden = true; panel.innerHTML = ""; return; }
     panel.innerHTML = `<div class="aphead"><span class="apbadge">Claude</span><span>answers from this page's record only</span>
       <button class="apclose" title="Close and forget this conversation" aria-label="Close">×</button></div>` +

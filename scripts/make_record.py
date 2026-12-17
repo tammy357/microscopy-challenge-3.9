@@ -51,6 +51,13 @@ def build():
         add(f"F:{f[:2]}", "finding", f"Finding {f[:2]}, {human(f)}: TEM-view breaks {'; '.join(repr(l['statement']) for l in laws)}. "
             f"The fix '{human(laws[0]['fix'])}' makes the law hold again.", dict(tab="laws", sel=f"#law-{laws[0]['id']}"),
             f"{REPO}/blob/main/findings/{f}.md")
+    add("F:07", "finding", "Finding 07, outside the 14 laws, from the challenge's scripting question (do the knob readings and the true "
+        "state ever disagree in ways a user cannot see?): in one TEM-view session an image can depend on what was simulated before. "
+        "TEM-view caches projected potentials under a key that rounds the pixel size to 1e-4 Å (maps() in js/sim.js), so a TEM image asked "
+        "for at magCal 0.96885 right after 0.96876 is the 0.96876 image, bit for bit; a new session gives the right image, which differs by "
+        "up to 2.7 % of the mean intensity. Ordinary use never meets it; calibration does, and in the 3.7 entry it made magCal about 70 "
+        "times less accurate (errors up to 3.6e-4 instead of 5e-6) until every change of magnification got a new session. The fix is one "
+        "line: key the cache with the full-precision pixel size.", None, f"{REPO}/blob/main/findings/07-cache-history.md")
     for c in C["claims"]:
         first = c["evidence"].split()[0].rstrip(",") if c.get("evidence") else None
         add(f"N:{c['id']}", "recorded number", f"{c['claim']}: {c['value']}" + (f" ({c['how']})" if c.get("how") else "") + ".", None,

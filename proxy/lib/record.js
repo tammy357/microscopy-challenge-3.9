@@ -211,6 +211,13 @@ export default {
 "evidence": "https://github.com/tammy357/microscopy-challenge-3.9/blob/main/findings/06-damage-too-steep.md"
 },
 {
+"id": "F:07",
+"kind": "finding",
+"text": "Finding 07, outside the 14 laws, from the challenge's scripting question (do the knob readings and the true state ever disagree in ways a user cannot see?): in one TEM-view session an image can depend on what was simulated before. TEM-view caches projected potentials under a key that rounds the pixel size to 1e-4 Å (maps() in js/sim.js), so a TEM image asked for at magCal 0.96885 right after 0.96876 is the 0.96876 image, bit for bit; a new session gives the right image, which differs by up to 2.7 % of the mean intensity. Ordinary use never meets it; calibration does, and in the 3.7 entry it made magCal about 70 times less accurate (errors up to 3.6e-4 instead of 5e-6) until every change of magnification got a new session. The fix is one line: key the cache with the full-precision pixel size.",
+"go": null,
+"evidence": "https://github.com/tammy357/microscopy-challenge-3.9/blob/main/findings/07-cache-history.md"
+},
+{
 "id": "N:heating",
 "kind": "recorded number",
 "text": "Heating 2 nm of SrTiO3 from 293 to about 1000 K (200 kV) changes its inner diffraction spots by this factor: x1.189 in 20 experiments; expected x0.879 (single scattering) (heating law, first panel experiment, every audit).",

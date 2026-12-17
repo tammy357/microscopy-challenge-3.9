@@ -195,5 +195,9 @@ footer { color: var(--muted); font-size: 13px; padding: 4px 28px 30px; max-width
 .amatch { margin-top: 7px; font-size: 12.5px; }
 .also { font-size: 12.5px; padding: 2px 10px; border-radius: 999px; margin: 3px 5px 0 0; background: var(--soft); }
 .also:hover { border-color: var(--accent); }
+.asktry { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 14px 62px; }
+.asktry[hidden] { display: none; }
+.tryq { font-size: 12.5px; padding: 3px 11px; border-radius: 999px; background: var(--paper); color: var(--accent); border-color: #c9d4ee; }
+.tryq:hover { border-color: var(--accent); background: #f2f5fc; }
 .amodel { margin-top: 6px; font-size: 11px; color: #98a2b3; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-@media (max-width: 720px) { .ask, .facts, .askpanel { margin-left: 0; } .askkey { display: none; } }
+@media (max-width: 720px) { .ask, .facts, .askpanel, .asktry { margin-left: 0; } .askkey { display: none; } }

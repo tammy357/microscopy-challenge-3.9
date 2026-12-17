@@ -33,7 +33,8 @@ the record Claude answers from.
 the hidden instrument profile of the 3.7 mystery data with TEM-view itself, proves that two of its eleven parameters cannot be told
 apart, and uses this audit's repaired twin to show which calibrated values a real microscope would get wrong. On the way it found one
 more problem with TEM-view, outside the physics this audit covers: in one session, an image can depend on what was simulated before,
-because the cache of projected potentials rounds the pixel size (issue 4 in that repository's drafts). The court page has a tab for it.
+because the cache of projected potentials rounds the pixel size. It is finding 7 here, with its own reproduction. The court page has a
+tab for the 3.7 entry.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tammy357/microscopy-challenge-3.9/blob/main/notebooks/twin_referee.ipynb)
 
@@ -59,6 +60,13 @@ by [`scripts/claims.py`](scripts/claims.py) into [`evidence/claims.json`](eviden
 | [4. The probe stays sharp](findings/04-probe-stays-sharp.md) | Dark-field images do not change when the lens and gun get much worse | The lattice should lose 79 % of its contrast in our 80 kV test | 80 kV scanning looks far better than it is |
 | [5. Thickness vanishes](findings/05-thickness-vanishes.md) | 5 nm and 80 nm of crystal give the same dark-field signal | 80 nm should be 11 times brighter | Nobody can measure thickness or compare two images |
 | [6. Damage rises too fast](findings/06-damage-too-steep.md) | 2.4 to 2.9 times faster at 300 than at 200 kV | 1.13 times | 300 kV is ruled out for the wrong reason |
+
+**One more, outside the 14 laws.** The challenge also asks whether the knob readings and the true state ever disagree in ways a user
+cannot see. They do: [7. An image can depend on what was simulated before](findings/07-cache-history.md). TEM-view caches projected
+potentials under a key that rounds the pixel size, so in one session a TEM image asked for at magCal 0.96885 right after 0.96876 is the
+0.96876 image, bit for bit. A new session gives the right one, which differs by up to 2.7 % of the mean intensity. Ordinary use never
+meets it; calibration does, and in our 3.7 entry it made the magnification about 70 times less accurate until every change of
+magnification got a new session. The fix is one line.
 
 TEM-view gets the other seven right, several of them very well: focus rings within 2 %, the effect of energy spread on TEM images within
 2.5 %, lattice spacings within 0.1 %, thickness from energy loss within 4 %, and also the 80 kV safe limit for graphene, the voltage dependence
@@ -133,8 +141,9 @@ pip install -r requirements.txt
 sh scripts/get_twin.sh                            # fetches TEM-view at the organisers' pinned version
 python -m twin_referee audit --twin original      # 37 experiments, one to two minutes
 python -m twin_referee audit --twin repaired      # the same with the six fixes
-sh scripts/reproduce_all.sh                       # six short scripts, one per finding, using only the hackathon kit
-python -m pytest                                  # 12 tests of the referee itself, no simulator needed
+sh scripts/reproduce_all.sh                       # seven short scripts, one per finding, using only the hackathon kit
+python -m pytest                                  # 13 tests of the referee itself, no simulator needed
+(cd proxy && npm test)                            # the court page's Claude server and its number referee, no key needed
 python scripts/check_limits.py                    # proves no law's limits were moved after it was written
 python -m twin_referee verify                     # checks every log's fingerprint chain, every limit and the sealed answers
 ```
@@ -298,7 +307,7 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 | Folder | Contents |
 | --- | --- |
 | `twin_referee/` | the laws, the measuring tools, the verdict rules, the MCP server, the planted faults, the sealed rounds |
-| `findings/` | six reports in the challenge's template, each with a short script |
+| `findings/` | seven reports in the challenge's template (six on broken laws, one on the cache), each with a short script |
 | `fixes/` | the six fixes as small patches |
 | `evidence/` | every log behind the numbers above; `claims.json` recomputes each quoted number from them |
 | `evidence/m1/` | the agent dose experiment: its pre-registration, the scored dose tables, every transcript, and in `models/` the exploratory repeat with Opus and Haiku |
