@@ -1,3 +1,5 @@
+<img src="docs/court/logo.svg" width="72" alt="Twin Referee logo: a lens focusing an electron beam that is drawn as a tick">
+
 # Twin Referee
 
 **An AI agent runs experiments on a digital twin of an electron microscope. Plain code decides whether the laws of physics hold.**
@@ -17,7 +19,10 @@ check the source behind every limit.
 
 **See it in your browser: [the Referee Court](https://tammy357.github.io/microscopy-challenge-3.9/court/).** It replays the agent's
 recorded sessions next to the referee's verdicts, recomputes every fingerprint of the record in your own browser (and shows what
-happens when one number is changed), opens the sealed answers, and lets you take the agent's seat in the dose test below. It holds
+happens when one number is changed), opens the sealed answers, and lets you take the agent's seat in the dose test below. Its
+"Ask the record" box takes a question in plain words ("why can't Cc and dE be recovered?", "Thon rings", "how good is the referee?")
+and finds the law, recorded number, planted fault, session or calibration value that answers it, with a link to the evidence. It
+searches what the page holds and writes no new answers, so it cannot say anything the record does not. It holds
 recorded results only, so it needs no server, no simulator and no API key. To open it without the web, open
 [`docs/court/index.html`](docs/court/index.html) from a clone; [`scripts/export_court.py`](scripts/export_court.py) rebuilds its data from
 the logs.

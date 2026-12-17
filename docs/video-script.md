@@ -44,6 +44,8 @@ which works. You can take its seat here.
 Over twenty repeat audits, six laws break every time, and the repaired twin is never accused. Three Claude models given the same numbers
 agreed on every confirmed break, but not one of them ever said "broken once", the warning the rule asks for. The code always does.
 
-**[Back to the header]**
+**[Back to the header: type "why can't Cc and dE be recovered?" into Ask the record, then press Enter]**
+
+You can also ask the record a question in plain words. It answers only with what the record holds, and shows you where.
 
 The agent proposes. The code decides. And anyone can verify.

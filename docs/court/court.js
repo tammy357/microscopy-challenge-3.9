@@ -295,7 +295,7 @@
       }).join("");
       const fix = l.fix ? `<details><summary>The fix: fixes/${esc(l.fix)}.patch</summary><pre class="diff">${diffHTML(C.patches[l.fix] || "")}</pre></details>` : "";
       const fnd = l.finding ? ` <a href="${REPO}/blob/main/findings/${esc(l.finding)}.md" target="_blank" rel="noopener">Read the finding</a>` : "";
-      h += `<div class="card"><h3>${esc(l.statement)}</h3><div class="q">Measures: ${esc(l.quantity)}. Allowed ${fmt(l.band[0])} to ${fmt(l.band[1])}.</div>
+      h += `<div class="card" id="law-${esc(l.id)}"><h3>${esc(l.statement)}</h3><div class="q">Measures: ${esc(l.quantity)}. Allowed ${fmt(l.band[0])} to ${fmt(l.band[1])}.</div>
         <div class="verdicts"><span>As supplied ${badge(vo)}</span><span>Repaired ${badge(vr)}</span></div>
         ${bandSVG(l, pts, 380, 34)}
         <div class="q">${esc(repeatText(l.id))}</div>

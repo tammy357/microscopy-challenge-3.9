@@ -4,14 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twin Referee: the court</title>
+<meta name="description" content="An AI agent runs experiments on TEM-view, a digital twin of an electron microscope; plain code decides whether the laws of physics hold, and your browser can check every step.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Twin Referee: the court">
+<meta property="og:description" content="An AI agent audits a digital twin of an electron microscope. Plain code gives the verdicts, and your browser can check every step.">
+<meta property="og:image" content="https://tammy357.github.io/microscopy-challenge-3.9/court/og.png">
+<meta property="og:url" content="https://tammy357.github.io/microscopy-challenge-3.9/court/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="court.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand">
-    <h1>Twin Referee</h1>
-    <p class="tag">An AI agent runs experiments on a digital twin of an electron microscope. Plain code decides whether the laws of physics hold. Your browser can check every step.</p>
+  <div class="brandrow">
+    <div class="brand">
+      <img class="mark" src="logo.svg" alt="" width="48" height="48">
+      <div>
+        <h1>Twin Referee</h1>
+        <p class="tag">An AI agent runs experiments on a digital twin of an electron microscope. Plain code decides whether the laws of physics hold. Your browser can check every step.</p>
+      </div>
+    </div>
+    <div class="ask" role="search">
+      <label for="askBox" class="sr">Ask the record</label>
+      <input id="askBox" type="search" placeholder="Ask the record, e.g. why can't Cc and dE be recovered?" autocomplete="off" spellcheck="false">
+      <span class="askkey" aria-hidden="true">/</span>
+      <div id="askResults" class="askres" hidden></div>
+    </div>
   </div>
+  <div id="facts" class="facts"></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="replay" class="on">Replay</button>
     <button role="tab" data-tab="laws">The 14 laws</button>
@@ -134,5 +153,6 @@
 <script src="calib-data.js"></script>
 <script src="calib.js"></script>
 <script src="court.js"></script>
+<script src="ask.js"></script>
 </body>
 </html>
