@@ -170,6 +170,23 @@ trust. It had also written the list of possible faults, so it knew the kinds of 
 The fixed 37-experiment audit reaches the same verdict as the agent on all eight twins (`evidence/faults/`, `evidence/audits/repaired.json`).
 The agent does not find more. What it adds is reaching the verdict in 88 experiments instead of 296, and saying what the cause is.
 
+**Could a language model be the referee?** We gave Claude Haiku 5.5 the same six experiment logs the code judged (the twin as
+supplied, the repaired twin and four planted faults), with the laws, their allowed ranges and the verdict rule written out, and asked
+for a verdict on every law. Each log was judged three times with the rule alone and three times with a sentence from TEM-view's own
+documentation added: 36 answers for under $0.05 ([`scripts/m2_llm_judge.py`](scripts/m2_llm_judge.py),
+[`evidence/m2/run2/`](evidence/m2/run2/)). What would count as a false accusation or a miss was written into the script before it ran.
+
+It made neither mistake. In every one of the 36 answers, the laws it called broken were exactly the laws the code calls broken, with
+or without the documentation. Where it differs is the warnings. When only one of two experiments breaks a law, the code says "broken
+once" and accuses nothing; the model said "holds" in 17 of those 18 answers and "undecided" in the other. Of the 504 law-by-law
+verdicts, 482 match the code exactly, and all 22 others are the model going easier than the code: 21 times it wrote "holds" where the
+code had a single break or could not decide, and once "undecided" for a single break. Those single breaks were three real planted
+faults that the agent went on to confirm, so a language-model referee would have dropped the only sign of them.
+
+Our first try, on 16 December ([`evidence/m2/calls`](evidence/m2/calls)), stopped every answer at 800 tokens, before the model had
+written its verdicts, and scored the blank answers as "nothing broken". That run measured our token limit, not the model. We kept it
+to show the mistake. Run 2 changed only the limit, and counts an unfinished answer as no answer.
+
 ## What went wrong on the way
 
 These are in the logs (`evidence/first_run`, `evidence/second_run`, and the commit history).
@@ -206,6 +223,9 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 - **Valency MCP** found the paper behind every law. The search that found each one is stored next to the law in
   [`laws.py`](twin_referee/laws.py), and the agent can ask for it with the `why` tool. We ran all 14 searches again on 17 December and kept
   each request id: every cited paper is in the top five of its own search ([`evidence/valency/provenance.json`](evidence/valency/provenance.json)).
+  On 17 December the referee's own code called Valency MCP Bond 46 times ([`evidence/valency/bond_check.json`](evidence/valency/bond_check.json)):
+  all 16 cited papers resolve by their id, all 16 are found again by the search stored beside their law, and each call's request id is
+  sealed in a hash-chained log that verifies.
   Three of the papers set numbers the referee tests against: the 21.14 eV threshold of Susi et al. (finding 6 and the 80 kV law), the
   log-ratio formula of Malis et al. (EELS thickness, which TEM-view passes), and the absolute dark-field measurements of LeBeau et al. in
   SrTiO3 (why the multislice standard behind finding 5 can be trusted). [`docs/defence.md`](docs/defence.md) lists every limit with its source.
@@ -242,7 +262,8 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 | `fixes/` | the six fixes as small patches |
 | `evidence/` | every log behind the numbers above; `claims.json` recomputes each quoted number from them |
 | `evidence/m1/` | the agent dose experiment: its pre-registration, the scored dose tables and, once run, every transcript |
-| `evidence/valency/` | the Valency search behind each law, with request ids |
+| `evidence/m2/` | the language-model judge: run 1 (our token-limit mistake) and run 2, every prompt and answer |
+| `evidence/valency/` | the Valency search behind each law, and the referee's live MCP Bond check with every request id |
 | `docs/` | the two-page summary, the physics defence sheet, the figures and the video script |
 | `notebooks/` | a Colab notebook that repeats the audit |
 | `scripts/` | fetching the twin, reproductions, figures, reference calculations, the API experiments (each with a hard spending cap) |

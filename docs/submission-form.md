@@ -6,8 +6,8 @@ Twin Referee: auditing a microscope digital twin against 14 laws of physics
 **Problem number**
 3.9 (TEM-view Physics Audit)
 
-**Description** (480 characters; the limit is 500)
-TEM-view, the digital twin used in this hackathon, breaks 7 of 14 laws of electron microscopy. Heated thin crystals give brighter diffraction spots instead of dimmer ones, scripts get noise-free images at any dose, and graphene stops taking beam damage outside TEM and STEM. An AI agent runs experiments through MCP, but plain code gives every verdict against limits fixed in advance, and a law only counts as broken when two experiments break it. Six small patches fix all seven.
+**Description** (497 characters; the limit is 500)
+TEM-view, this hackathon's digital twin, breaks 7 of 14 laws of electron microscopy; scripts, for one, get noise-free images at any dose. In a pre-registered test, Claude chose an autofocus dose that fails every time once the noise is on, in 5 of 5 runs, and a working dose in 5 of 5 after reading Twin Referee's report. An agent runs experiments through MCP, plain code gives every verdict against limits fixed in advance, and sources are checked live with Valency MCP. Six patches fix all seven.
 
 **Modality / theme tags**
 TEM/STEM, Digital Twin, AI agents, Valency MCP, Claude API credits
@@ -31,4 +31,4 @@ docs/summary.pdf in the repository
 **How AI was used**
 Built by one person with Claude (Anthropic, Opus 5.5) as an AI assistant. Claude wrote most of the code and text and ran the experiments
 under my direction. I chose the challenge, set the goals and the rules, checked the results, and repeated the first six checks
-independently in Colab. The verdicts come from code, not from Claude. Valency MCP found the paper behind every law.
+independently in Colab. The verdicts come from code, not from Claude. Valency MCP found the paper behind every law, and the referee's own code checks every source live through MCP Bond.

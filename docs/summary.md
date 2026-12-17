@@ -36,12 +36,9 @@ report is rejected if the log does not support it.
 | 5. Thickness vanishes | 5 nm and 80 nm of crystal give the same dark-field signal | 80 nm should be about 11 times brighter |
 | 6. Damage rises too fast | 2.4 to 2.9 times faster at 300 kV than at 200 kV | 1.13 times, from the knock-on cross-sections |
 
-Finding 1 also puts X-ray composition out by 33 to 40 % in a 3 nm field. Findings 1 and 2 contradict TEM-view's own README; findings 3 and 4
-are partly documented (energy spread appears only under TEM and in-line holography in its calibration table, and the README says the beam knocks
-carbon out of graphene in TEM/STEM), and the findings say so.
-
-The other seven laws hold, several well: focus rings and the TEM information limit within 2.5 %, lattice spacings within 0.1 %, thickness
-from energy loss within 4 %.
+Finding 1 also puts X-ray composition out by 33 to 40 % in a 3 nm field. Findings 1 and 2 contradict TEM-view's own README; 3 and 4 are
+partly documented, and the findings say so. The other seven laws hold, several well: focus rings and the information limit within 2.5 %,
+lattice spacings within 0.1 %, thickness from energy loss within 4 %.
 
 ### What it costs an agent
 
@@ -65,6 +62,10 @@ This is a demonstration, not a blind test: the agent was Claude in the same chat
 and it had written the fault list. The fixed 37-experiment audit reaches the same verdicts on the same eight twins, so the agent's gain is
 cost and explanation (88 experiments against 296, and a named cause), not detection.
 
+Could a language model referee instead? Given the same logs, Claude Haiku 5.5 named exactly the laws the code calls broken in all 36
+answers, but wrote "holds" in 17 of 18 answers where one experiment had broken a law, dropping the only warning of three real faults
+(a first run, spoiled by our own token limit, is kept in the repository).
+
 ### What we got wrong
 
 Our first heating law was too broad: multislice showed spots can brighten on heating in thick crystals, so it now stops at 3 nm. The
@@ -81,9 +82,9 @@ Similar auditors exist for other kinds of simulator; our searches found none for
 
 ### Reproduce
 
-`sh scripts/get_twin.sh && python -m twin_referee audit --twin original` runs the audit in about a minute; each finding also comes as a few
-lines of the organisers' own `temview_kit`, and a Colab notebook runs everything. Claude (Opus 5.5) wrote the code, ran the experiments and
-was the agent; code, not Claude, gives the verdicts. Valency MCP found the paper behind every law, and each query is stored beside its law.
-A team member repeated the first six checks independently in Colab.
+`sh scripts/get_twin.sh && python -m twin_referee audit --twin original` runs the audit in about a minute, and a Colab notebook runs
+everything. Claude (Opus 5.5) wrote the code, ran the experiments and was the agent; code, not Claude, gives the verdicts. Valency MCP
+found the paper behind every law, and the referee re-checks all 16 sources live through MCP Bond. A team member repeated the first six
+checks in Colab.
 
 **Code, logs and findings: <https://github.com/tammy357/microscopy-challenge-3.9>**

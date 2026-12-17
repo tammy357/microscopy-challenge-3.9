@@ -510,5 +510,32 @@
   "value": "0 of 36",
   "evidence": "evidence/m2/calls/*.json",
   "how": "JSON object with law ids in the answer"
+ },
+ {
+  "id": "m2_run2",
+  "claim": "M2 run 2: Claude Haiku 5.5 as referee of the same logs, per log and condition",
+  "value": {
+   "as supplied / rule": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "as supplied / rule + documentation": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "repaired / rule": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "repaired / rule + documentation": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "no-relativity / rule": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "no-relativity / rule + documentation": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "cs-doubled / rule": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "cs-doubled / rule + documentation": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "same-noise-always / rule": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "same-noise-always / rule + documentation": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "heat-sharpens / rule": "answered 3 of 3; with a false accusation 0, with a miss 0",
+   "heat-sharpens / rule + documentation": "answered 3 of 3; with a false accusation 0, with a miss 0"
+  },
+  "evidence": "evidence/m2/run2/results.json",
+  "how": "summary written by scripts/m2_llm_judge.py"
+ },
+ {
+  "id": "valency_bond",
+  "claim": "The referee's own calls to Valency MCP Bond",
+  "value": "46 calls on 2026-12-17T10:03:15Z; 16 of 16 sources resolve; 16 of 16 found again by their stored search; log intact True",
+  "evidence": "evidence/valency/bond_check.json, bond_ledger.jsonl",
+  "how": "written by python -m twin_referee literature"
  }
 ]
