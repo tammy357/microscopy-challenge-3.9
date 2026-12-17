@@ -15,6 +15,13 @@ noise is switched on, in 5 of 5 pre-registered runs; given the referee's report,
 Built with Claude (Anthropic) as the agent, driving the twin through MCP, and Valency MCP Bond, which the referee's own code calls to
 check the source behind every limit.
 
+**See it in your browser: [the Referee Court](https://tammy357.github.io/microscopy-challenge-3.9/court/).** It replays the agent's
+recorded sessions next to the referee's verdicts, recomputes every fingerprint of the record in your own browser (and shows what
+happens when one number is changed), opens the sealed answers, and lets you take the agent's seat in the dose test below. It holds
+recorded results only, so it needs no server, no simulator and no API key. To open it without the web, open
+[`docs/court/index.html`](docs/court/index.html) from a clone; [`scripts/export_court.py`](scripts/export_court.py) rebuilds its data from
+the logs.
+
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tammy357/microscopy-challenge-3.9/blob/main/notebooks/twin_referee.ipynb)
 
 ## What we found
@@ -152,12 +159,12 @@ of a full audit, to say what was wrong, or that nothing was.
 | Round | What was planted | What the agent said |
 | --- | --- | --- |
 | 1 | dark field rescaled to its own maximum | found, right cause |
-| 2 | dark-field signal following the square root of thickness | found, right cause |
+| 2 | dark-field signal following the fourth root of thickness | found, right cause |
 | 3 | nothing | nothing wrong |
 | 4 | nothing | nothing wrong |
 | 5 | thermal motion removed | found, right cause |
 | 6 | damage rising too steeply with voltage | found, right cause |
-| 7 | dark-field signal following the square root of thickness | found, right cause |
+| 7 | dark-field signal following the fourth root of thickness | found, right cause |
 | 8 | oxygen X-rays doubled | nothing wrong, **missed** |
 
 Five of the five faults that a law can see were found with the right cause, two clean twins were correctly cleared, and the one fault
@@ -264,7 +271,7 @@ These are in the logs (`evidence/first_run`, `evidence/second_run`, and the comm
 | `evidence/m1/` | the agent dose experiment: its pre-registration, the scored dose tables and, once run, every transcript |
 | `evidence/m2/` | the language-model judge: run 1 (our token-limit mistake) and run 2, every prompt and answer |
 | `evidence/valency/` | the Valency search behind each law, and the referee's live MCP Bond check with every request id |
-| `docs/` | the two-page summary, the physics defence sheet, the figures and the video script |
+| `docs/` | the two-page summary, the physics defence sheet, the figures, the video script, and `court/`, the Referee Court page |
 | `notebooks/` | a Colab notebook that repeats the audit |
 | `scripts/` | fetching the twin, reproductions, figures, reference calculations, the API experiments (each with a hard spending cap) |
 
