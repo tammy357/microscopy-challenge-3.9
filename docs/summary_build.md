@@ -85,7 +85,7 @@ Similar auditors exist for other kinds of simulator; our searches found none for
 ### Reproduce
 
 `sh scripts/get_twin.sh && python -m twin_referee audit --twin original` runs the audit in about a minute, and a Colab notebook runs
-everything. Claude (Opus 5.5) wrote the code, ran the experiments and was the agent; code, not Claude, gives the verdicts. Valency MCP
+everything. A static page, the Referee Court (`docs/court/`), replays the agent's sessions and re-verifies every fingerprint in the browser. Claude (Opus 5.5) wrote the code, ran the experiments and was the agent; code, not Claude, gives the verdicts. Valency MCP
 found the paper behind every law, and the referee re-checks all 16 sources live through MCP Bond. A team member repeated the first six
 checks in Colab.
 
