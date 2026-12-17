@@ -1,7 +1,7 @@
 # Two-minute video
 
 Shot list in brackets. Everything on screen is the Referee Court page (`docs/court/index.html`, or the GitHub Pages link once the
-repository is public), recorded as a screen capture. About 300 spoken words, two minutes at a steady pace. A picture track with these words as captions is in the submission notes.
+repository is public), recorded as a screen capture. About 300 spoken words, two minutes at a steady pace.
 
 Before recording: open the page, choose "Sealed round 1", and have the "Your turn" tab reset.
 
