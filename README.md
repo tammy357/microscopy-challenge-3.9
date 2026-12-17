@@ -27,8 +27,8 @@ by [`scripts/claims.py`](scripts/claims.py) into [`evidence/claims.json`](eviden
 | Finding | TEM-view | Physics | Who gets hurt |
 | --- | --- | --- | --- |
 | [1. Heated atoms gain weight](findings/01-atoms-gain-weight.md) | Heating 2 nm of SrTiO3 to 1000 K makes its inner diffraction spots 19 % brighter | They should get 12 % dimmer | Students learn the opposite of Debye-Waller damping. The same fault puts X-ray composition off by 33 to 40 % in a 3 nm field |
-| [2. No shot noise for scripts](findings/02-no-shot-noise.md) | Images are identical at 0.5 and 20,000 electrons per square angstrom | Noise should fall as one over the square root of the dose | Anything trained on this data learns that dose does not matter |
-| [3. Damage stops outside imaging](findings/03-damage-stops.md) | Graphene loses no atoms in diffraction, CBED, EDS, EELS, Ronchigram or holography | The same beam does the same damage | An agent learns that these modes are free |
+| [2. No shot noise for scripts](findings/02-no-shot-noise.md) | Images are identical at 0.5 and 20,000 electrons per square angstrom | Noise should fall as one over the square root of the dose | A model trained on these images can learn that dose does not matter |
+| [3. Damage stops outside imaging](findings/03-damage-stops.md) | Graphene loses no atoms in diffraction, CBED, EDS, EELS, Ronchigram or holography | The same beam does the same damage | An agent can learn that these modes are free |
 | [4. The probe stays sharp](findings/04-probe-stays-sharp.md) | Dark-field images do not change when the lens and gun get much worse | The lattice should lose 79 % of its contrast in our 80 kV test | 80 kV scanning looks far better than it is |
 | [5. Thickness vanishes](findings/05-thickness-vanishes.md) | 5 nm and 80 nm of crystal give the same dark-field signal | 80 nm should be 11 times brighter | Nobody can measure thickness or compare two images |
 | [6. Damage rises too fast](findings/06-damage-too-steep.md) | 2.4 to 2.9 times faster at 300 than at 200 kV | 1.13 times | 300 kV is ruled out for the wrong reason |
@@ -129,7 +129,7 @@ of a full audit, to say what was wrong, or that nothing was.
 | 5 | thermal motion removed | found, right cause |
 | 6 | damage rising too steeply with voltage | found, right cause |
 | 7 | dark-field signal following the square root of thickness | found, right cause |
-| 8 | oxygen X-rays doubled | nothing wrong — **missed** |
+| 8 | oxygen X-rays doubled | nothing wrong, **missed** |
 
 Five of the five faults that a law can see were found with the right cause, two clean twins were correctly cleared, and the one fault
 outside the laws was missed. It took 88 experiments in all, against 296 for the eight full audits.

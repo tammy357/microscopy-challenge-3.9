@@ -1,40 +1,29 @@
 # Two-minute video
 
-Shot list is in brackets. Spoken words only, about 300 of them, which is a little under two minutes at a normal pace.
+Shot list in brackets. About 300 spoken words, a little over two minutes at a normal pace.
 
 ---
 
-**[Screen: a microscope image, perfectly clean]**
+**[Screen: the noise figure, left column only]**
 
-I sabotaged this microscope. Not this one, actually. A digital twin of one, which is where the AI agents that will run real microscopes
-are being trained right now.
+This is what TEM-view hands an autofocus script at half an electron per square angstrom: a clean image, sharp rings. With TEM-view's own noise, that dose is about one electron for every three pixels, and the rings are gone.
 
-Here is the problem. If the twin gets the physics wrong, the agent learns it wrong, and nobody finds out until it reaches a real
-instrument. So somebody has to check the twin. And the check cannot just be another language model, because a language model will agree
-with whatever you show it.
+**[Screen: middle column appears]**
 
-**[Screen: the list of laws scrolling, with their limits and their papers]**
+TEM-view is the digital twin used in this hackathon, and challenge 2 scores autofocus routines on it. If a twin gets the physics wrong, whatever we train on it learns the physics wrong, and nobody notices until a real microscope.
 
-So I wrote fourteen laws of electron microscopy, each with the range it is allowed to fall in, fixed before I ran anything, each taken
-from a published measurement. The agent reads a law, proposes an experiment with a reason, and runs it on the twin through MCP. Then
-plain code, not the agent, measures the result and returns the verdict.
+**[Screen: the list of laws]**
 
-**[Screen: the referee refusing an experiment, then the verdict figure]**
+So I built Twin Referee. It holds fourteen laws of electron microscopy, each with an allowed range I fixed before testing, backed by published work or a full calculation. An AI agent proposes experiments and runs them through MCP, but plain code measures every result and gives every verdict. The agent can't move a limit, can't test a law where it doesn't apply, and can't call a law broken until two different experiments break it.
 
-The agent cannot change a limit. It cannot test a law where the law does not apply. It cannot accuse a law until two different
-experiments have broken it. And every proposal is logged before it is measured.
+**[Screen: the verdict figure]**
 
-TEM-view breaks seven of the fourteen. Heated atoms get brighter instead of dimmer. Scripts get images with no noise at any dose. Damage
-stops the moment you leave imaging mode. Six small patches fix all seven, and TEM-view's own tests still pass.
+TEM-view breaks seven of the fourteen. Heat a thin crystal and its diffraction spots get brighter instead of dimmer. Scripts get noise-free images at any dose. Graphene stops taking damage as soon as you leave TEM and STEM. A crystal sixteen times thicker gives the same dark-field signal.
 
-**[Screen: the autofocus plot]**
+**[Screen: the autofocus panel]**
 
-Here is what that costs. The organisers' own autofocus example works at half an electron per square angstrom on the twin as supplied.
-Put the noise back and it needs twenty times more.
+Here's what that costs. The organisers' own autofocus example succeeds at half an electron per square angstrom on the twin as supplied. Switch on TEM-view's own noise and it needs about ten, twenty times the dose.
 
-**[Screen: the sealed rounds table]**
+**[Screen: the planted faults and sealed rounds tables]**
 
-Does the referee actually work? I planted twenty-five faults, and then let the computer sabotage the twin in secret, eight times, with
-the answers sealed. It found every fault the laws can see, named the cause, and never accused the wrong law.
-
-It also missed one. That is in the write-up too.
+Six small patches fix all seven, and TEM-view's own tests still pass. To test the referee, I planted twenty-five faults, and it never accused the wrong law. In eight sealed rounds it found all five faults its laws can see and named each cause. That's a small demonstration, not a blind test, and it missed the one fault no law looks at. Every log is in the repository.

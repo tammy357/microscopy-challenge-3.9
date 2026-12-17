@@ -6,25 +6,26 @@
 
 ### Why
 
-Agents that will run microscopes are trained and tested on digital twins. A twin with the wrong physics teaches the agent the wrong
-physics, and nobody finds out until it reaches a real instrument. The check should not be a language model's judgement, which tends to agree
-with what it is shown.
-
-### What we built
-
-Fourteen laws of electron microscopy, each with the range it is allowed to fall in, fixed before any experiment was run and taken from
-published measurements. An agent reads a law, proposes an experiment with a reason, runs it on the twin through MCP, and files one
-report. Plain code does everything that decides anything: it measures the quantity, compares it with the limits, and returns the verdict.
-
-Four rules keep the agent honest. It cannot test a law where the law does not apply. It cannot accuse a law until two different
-experiments have broken it. Every proposal is logged before it is measured, in a hash-chained log where a changed or missing line shows.
-Its final report is rejected if the log does not support it.
+Challenge 2 of this hackathon scores autofocus routines on TEM-view, and twins like it are where agents for real microscopes get trained
+and tested. A twin with the wrong physics teaches the wrong physics, and nobody finds out until a real instrument. So we wrote the physics
+down before testing, and let code rather than judgement apply it.
 
 ### What we found
 
-TEM-view breaks 7 of the 14 laws. They share six causes, and for each cause there is a small patch. With the six patches in place the
-same 37 experiments find nothing broken, and TEM-view's own test suite still passes unchanged (25 passed, 1 skipped, either way). Over 20
-repeat audits, six of the seven break every time and damage-versus-voltage in 12 of 20; the repaired twin is never accused (0 of 280).
+TEM-view breaks 7 of our 14 laws, through six causes. The one that matters most for agents is noise: scripts receive noise-free images
+at every dose, so the organisers' own autofocus example succeeds ten times out of ten at 0.5 e/Å². With TEM-view's own noise model
+switched on, it fails up to 2 e/Å² and needs about 10. Six small patches fix all seven broken laws, and TEM-view's own test suite still
+passes (25 passed, 1 skipped, both ways). Over 20 repeat audits, six of the seven break every time and damage-versus-voltage in 12; the
+repaired twin is never accused (279 of 280 verdicts hold, one is undecided).
+
+### How it works
+
+Fourteen laws of electron microscopy, each with an allowed range fixed before testing and backed by published work or a full calculation
+(abTEM multislice, McKinley-Feshbach cross-sections). An agent reads a law, proposes an experiment with a reason, runs it on the twin
+through MCP, and files one report. Plain code does everything that decides anything: it measures the result, compares it with the range,
+and gives the verdict. The agent cannot test a law where the law does not apply, and cannot accuse a law until two different experiments
+have broken it. Every proposal is logged before it is measured, in a hash-chained log where a changed or missing line shows, and the final
+report is rejected if the log does not support it.
 
 | Finding | TEM-view | Physics |
 | --- | --- | --- |
@@ -46,11 +47,9 @@ from energy loss within 4 %.
 
 ### What it costs
 
-We ran the organisers' own autofocus example, unchanged, on ten misaligned microscopes per dose. On the twin as supplied it succeeds ten
-times out of ten at half an electron per square angstrom, returns the same ten scores there as at 20,000, and its scorer logs a dose of
-0 every time. Put the missing noise back
-and it fails at 2 and becomes reliable at about 10 to 20. An agent tuned on this twin would choose a dose at least twenty times too low,
-and challenge 2 of this hackathon is scored in that noiseless microscope.
+We ran the organisers' autofocus example, unchanged, on ten misaligned microscopes per dose, scored by their own `evaluate.py`. On the twin
+as supplied it returns the same ten scores at 0.5 as at 20,000 e/Å², and the scorer logs a dose of 0 every time. A loop that tunes the
+dose on this twin settles on 0.5, at least twenty times too low, and challenge 2 of this hackathon is scored in that noiseless microscope.
 
 ### How good is the referee?
 

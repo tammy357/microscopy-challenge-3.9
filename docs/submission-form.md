@@ -1,20 +1,16 @@
-# Answers for the submission form (tally.so/r/rD64k2)
+# Answers for the submission form
 
 **Project title**
-Twin Referee: an agent that proves where a microscope digital twin breaks physics
+Twin Referee: auditing a microscope digital twin against 14 laws of physics
 
 **Problem number**
 3.9 (TEM-view Physics Audit)
 
-**Description** (max 500 characters; this is 471)
-An AI agent drives TEM-view through MCP and plain code decides the verdicts: 14 laws of electron microscopy, each with limits fixed in
-advance from published measurements. The agent may not change a limit, test a law out of scope, or accuse a law until two experiments
-break it. TEM-view breaks 7 of 14; six small patches fix all seven and its own tests still pass. Checked against 25 planted faults and 8
-sealed rounds in which the computer sabotaged the twin in secret.
+**Description** (480 characters; the limit is 500)
+TEM-view, the digital twin used in this hackathon, breaks 7 of 14 laws of electron microscopy. Heated thin crystals give brighter diffraction spots instead of dimmer ones, scripts get noise-free images at any dose, and graphene stops taking beam damage outside TEM and STEM. An AI agent runs experiments through MCP, but plain code gives every verdict against limits fixed in advance, and a law only counts as broken when two experiments break it. Six small patches fix all seven.
 
 **Modality / theme tags**
-TEM/STEM, Digital Twin, AI agents, Valency MCP, Claude API credits.
-(Student team: only if you count as a student. Your call, and it decides a prize category, so do not guess.)
+TEM/STEM, Digital Twin, AI agents, Valency MCP, Claude API credits
 
 **Keywords**
 digital twin, physics audit, agentic AI, MCP, falsification, electron microscopy, shot noise, Debye-Waller, knock-on damage, benchmark
@@ -24,25 +20,15 @@ integrity
 1
 
 **Public code link**
-https://github.com/tammy357/microscopy-challenge-3.9 (make it public before you submit)
+https://github.com/tammy357/microscopy-challenge-3.9
 
 **Video**
-YouTube, unlisted is fine
+YouTube, unlisted
 
 **Write-up**
-docs/summary.pdf in the repository, or the same file in Google Drive set to "anyone with the link"
+docs/summary.pdf in the repository
 
-**Name, email, affiliation, role, participation site**
-yours; the form publishes the name you give here
-
----
-
-## Before you tick the two boxes
-
-The integrity box says the work was "primarily developed by the listed team members". Claude wrote most of the code, ran the experiments
-and acted as the agent; you set the goal, chose the challenge, and repeated the first six checks independently. The README says exactly
-that in its own section, so nothing is hidden either way. It is still worth asking the organisers on Slack how they want AI-written code
-declared, because the answer may change which box you tick.
-
-The consent box publishes the title, description, team members' names, the video and the links. If you would rather your name were not on
-the organisers' GitHub, use a team name there and give your name only where the form asks for the contact.
+**How AI was used**
+Built by one person with Claude (Anthropic, Opus 5.5) as an AI assistant. Claude wrote most of the code and text and ran the experiments
+under my direction. I chose the challenge, set the goals and the rules, checked the results, and repeated the first six checks
+independently in Colab. The verdicts come from code, not from Claude. Valency MCP found the paper behind every law.
