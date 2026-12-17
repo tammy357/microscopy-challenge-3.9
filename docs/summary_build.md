@@ -35,6 +35,7 @@ have broken it. Every proposal is logged before it is measured, in a hash-chaine
 | 4. The probe stays sharp | Dark-field images unchanged when the lens and gun get much worse | The lattice should lose 79 % of its contrast at 80 kV |
 | 5. Thickness vanishes | 5 nm and 80 nm of crystal give the same dark-field signal | 80 nm should be about 11 times brighter |
 | 6. Damage rises too fast | 2.4 to 2.9 times faster at 300 kV than at 200 kV | 1.13 times, from the knock-on cross-sections |
+| 7. Images remember (outside the laws) | In one session, magCal 0.96885 right after 0.96876 returns the 0.96876 image | The same settings give the same image |
 
 ![Every standard experiment on both twins, each scaled so that its law's allowed range runs from 0 to 1.](verdicts.png){width=84%}
 
@@ -49,8 +50,7 @@ as supplied it returns the same ten scores at 0.5 as at 20,000 e/Å², and the s
 Sonnet 5.5 for the lowest dose at which this autofocus works nine times in ten, in a test pre-registered before the first run. On the twin
 as supplied it chose 0.5 in 5 of 5 runs, a dose that fails ten times in ten once TEM-view's own noise is on. Given the referee's trust
 report, it tested on the repaired twin instead and chose 20 in 5 of 5 runs, which works. The 15 runs cost $0.12. Opus 5.5 and Haiku
-5.5 (exploratory) chose the same doses; Opus even re-tested 0.5, and the noise-free twin gave ten in ten again. Any tuning loop, script
-or model, does this on a twin without noise.
+5.5 (exploratory) chose the same doses. Any tuning loop, script or model, does this on a twin without noise.
 
 ### How good is the referee?
 
